@@ -1,0 +1,198 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>lecture-08</title>
+  <link rel="stylesheet" href="https://stackedit.io/style.css" />
+</head>
+
+<body class="stackedit">
+  <div class="stackedit__html"><h6 id="лекции-по-курсу-основы-программирования-мгту-им.-баумана-кафедра-иу5"><em>Лекции по курсу “Основы программирования МГТУ” им. Баумана кафедра ИУ5</em></h6>
+<h1 id="лекция-8.-строки-в-c-char-массивы-и-c-строка">Лекция 8. Строки в C++: <code>char</code>-массивы и C-строка</h1>
+<p><strong>Курс:</strong> Основы программирования на C++<br>
+<strong>Продолжительность:</strong> 2 × 45 минут</p>
+<blockquote>
+<p>понять фундаментальный механизм C-строк, который исторически лежит в основе многих интерфейсов C/C++.</p>
+</blockquote>
+<h1 id="план">План</h1>
+<h2 id="первая-часть-—-45-минут">Первая часть — 45 минут</h2>
+<ol>
+<li><a href="#part1">Строки в стиле C <code>char</code></a>
+<ul>
+<li><a href="#part1.1">Определение строк в стиле C</a></li>
+<li><a href="#part1.2">Ввод строк в стиле C</a></li>
+<li><a href="#part1.3">Модификация C-style строк</a></li>
+<li><a href="#part1.4">Определение длины C-style строк</a></li>
+<li><a href="#part1.5">Функции обработки C-style строк</a></li>
+<li><a href="#part1.6">Cтроковые литералы в стиле C</a></li>
+<li><a href="#part1.7">Вывод указателей и строк в стиле C</a></li>
+</ul>
+</li>
+</ol>
+<h2 id="вторая-часть-—-45-минут">Вторая часть — 45 минут</h2>
+<hr>
+<h1 id="первая-часть">Первая часть</h1>
+<p>На лекции 2 рассматривались <a href="https://iu5git.github.io/cpp/meta/lecture-02.html#part4"><code>Литералы</code></a> — где определили строку как набор последовательных символов (например, «Hello, world!») и со <code>строковыми литералами</code> в стиле C и отметили, что строковый литерал в стиле C: «Hello, world!» имеет тип const char[14] (13 явно заданных символов плюс 1 скрытый символ-терминатор).</p>
+<p>Строки в стиле C — это просто массивы в стиле C, тип элементов которых равен <code>char</code> или <code>const char</code>.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"> std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Hello, world!"</span><span class="token punctuation">;</span> <span class="token comment">// "Hello, world!" // C-style строковый литерал</span>
+</code></pre>
+<h1 id="part1">1. Строки в стиле C</h1>
+<pre class=" language-cpp"><code class="prism  language-cpp">    <span class="token keyword">int</span> testScore<span class="token punctuation">[</span><span class="token number">30</span><span class="token punctuation">]</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// массив из 30 целых чисел с индексами от 0 до 29</span>
+</code></pre>
+<p>Первая программа на C++ выглядела примерно так:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">char</span> ch<span class="token punctuation">{</span><span class="token string">'Y'</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Hello, world!"</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p><code>"Hello, world!"</code> это строковый литерал. Строковые литералы заключаются в двойные кавычки,<br>
+в отличие от символьных литералов, которые заключаются в одинарные кавычки <code>'Y'</code>.</p>
+<p>Такие строки часто называют <em><strong>C-строками</strong></em> или <strong>строками в стиле C</strong>,<br>
+поскольку они унаследованы от языка C.</p>
+<p><code>"Hello, world!"</code> имеет тип <code>const char[14]</code>(13 явно заданных символов плюс 1 скрытый символ-терминатор <code>'\0'</code>).</p>
+<h2 id="part1.1">Определение строк в стиле C</h2>
+<p>Чтобы определить строковую переменную в стиле C,<br>
+достаточно объявить массив, тип которого  <code>char</code>, <code>const char</code> или <code>constexpr char</code>:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">    <span class="token keyword">char</span> str1<span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span><span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> <span class="token keyword">char</span> str2<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">{</span> <span class="token string">"string"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">constexpr</span> <span class="token keyword">char</span> str3<span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token punctuation">{</span> <span class="token string">"hello"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Вывод строки без нулевого символа-терминатора (например, при его случайной перезаписи) приводит к неопределенному поведению. Скорее всего, программа выведет саму строку и продолжит читать и печатать данные из соседних ячеек памяти как символы, пока случайно не встретит нулевой байт.</p>
+<h2 id="part1.2">Ввод строк в стиле C</h2>
+<p>Строки в стиле C представляют собой массивы фиксированного размера.<br>
+Так как заранее не известно сколько символов введёт пользователь, решение состоит в том, чтобы объявить массив большего размера, чем тот, который нам когда-либо понадобится:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">char</span> name<span class="token punctuation">[</span><span class="token number">20</span><span class="token punctuation">]</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Enter your name: "</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cin <span class="token operator">&gt;&gt;</span> name<span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"You entered: "</span> <span class="token operator">&lt;&lt;</span> name <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>До C++20 <code>std::cin &gt;&gt; name</code> извлекалось как можно больше символов name (останавливаясь на первом разделителе <code>enter</code>, … ). Ничто не мешает пользователю ввести более 20 символов (непреднамеренно или злонамеренно). В этом случае ввод пользователя приведет к переполнению массива name и неопределенному поведению.</p>
+<blockquote>
+<p>Важно: <em><strong>Переполнение массива или переполнение буфера — это проблема компьютерной безопасности, возникающая, когда в хранилище копируется больше данных, чем оно может вместить. В таких случаях память, находящаяся непосредственно за пределами хранилища, будет перезаписана, что приведет к неопределенному поведению.</strong></em></p>
+</blockquote>
+<p>В C++20 для <code>operator&gt;&gt;</code> это было изменено таким образом, что теперь работает только с входными данными в виде неискаженных строк в стиле C. Это позволяет <code>operator&gt;&gt;</code> извлекать только столько символов, сколько позволяет длина строки в стиле C, предотвращая переполнение. Но это также означает, что вы больше не можете использовать это <code>operator&gt;&gt;</code> для ввода искаженных строк в стиле C.</p>
+<p>Рекомендуемый способ чтения строк в стиле C <code>std::cin</code> выглядит следующим образом:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">char</span> name<span class="token punctuation">[</span><span class="token number">20</span><span class="token punctuation">]</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Enter your name: "</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cin<span class="token punctuation">.</span><span class="token function">getline</span><span class="token punctuation">(</span>name<span class="token punctuation">,</span> <span class="token number">20</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"You entered: "</span> <span class="token operator">&lt;&lt;</span> name <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Этот вызов функции <code>cin.getline()</code> прочитает до 20 символов (включая пробелы) в массив name. Любые лишние символы будут отброшены. Поскольку <code>getline()</code> функция принимает длину, указывающую максимальное количество символов для приема. И если указать неверную длину, программа может работать некорректно или иметь проблемы с безопасностью.</p>
+<h2 id="part1.3">Модификация C-style строк</h2>
+<blockquote>
+<p><em><strong>Важно отметить, что строки в стиле C подчиняются тем же правилам, что и массивы в стиле C. Это означает, что вы можете инициализировать строку при её создании, но после этого вы не можете присваивать ей значения с помощью оператора присваивания!</strong></em></p>
+</blockquote>
+<pre class=" language-cpp"><code class="prism  language-cpp">    <span class="token keyword">char</span> str<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">{</span> <span class="token string">"string"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// okay</span>
+    str <span class="token operator">=</span> <span class="token string">"strоng"</span><span class="token punctuation">;</span>           <span class="token comment">// not ok!</span>
+
+</code></pre>
+<p>но можно использовать оператор <code>[]</code> для изменения отдельных символов в строке:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">char</span> str<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">{</span> <span class="token string">"string"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> str <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    str<span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token string">'о'</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> str <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<h2 id="part1.4">Определение длины C-style строк</h2>
+<p>Для определения длины <code>C-style строк</code> можно использовать функцию <code>strlen()</code>, которая находится в <code>&lt;cstring&gt;</code> заголовочном файле. <code>strlen()</code> возвращает длину хранимой строки, за исключением нулевого символа-терминатора:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;cstring&gt;</span> </span><span class="token comment">// for std::strlen</span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">char</span> str<span class="token punctuation">[</span><span class="token number">25</span><span class="token punctuation">]</span><span class="token punctuation">{</span> <span class="token string">"string"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"length = "</span> <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">strlen</span><span class="token punctuation">(</span>str<span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// length = 6</span>
+
+    <span class="token keyword">char</span> <span class="token operator">*</span>ptr <span class="token punctuation">{</span> str <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"length = "</span> <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">strlen</span><span class="token punctuation">(</span>ptr<span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>   <span class="token comment">//  length = 6</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Однако <code>std::strlen()</code> работает медленно, поскольку приходится перебирать весь массив, подсчитывая символы до тех пор, пока не достигнет нулевого символа-терминатора.</p>
+<h2 id="part1.5">Функции обработки C-style строк</h2>
+<p>Эти функции были унаследованы C++ как часть заголовочного файла <code>&lt;cstring&gt;</code>.</p>
+<p>Hесколько наиболее полезных функций, которые вы можете встретить в старом коде:</p>
+
+<table>
+<thead>
+<tr>
+<th align="left">Функция</th>
+<th align="left">Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>strlen()</code></td>
+<td align="left">Возвращает длину строки в стиле C.</td>
+</tr>
+<tr>
+<td align="left"><code>strcpy()</code>, <code>strncpy()</code></td>
+<td align="left">Перезаписывают одну строку в стиле C другой.</td>
+</tr>
+<tr>
+<td align="left"><code>strcat()</code>, <code>strncat()</code></td>
+<td align="left">Добавляют одну строку в стиле C в конец другой.</td>
+</tr>
+<tr>
+<td align="left"><code>strcmp()</code>, <code>strncmp()</code></td>
+<td align="left">Сравнивают две строки в стиле C (возвращают <code>0</code>, если строки равны).</td>
+</tr>
+</tbody>
+</table><h2 id="part1.6">Cтроковые литералы в стиле C</h2>
+<p>В C++ поддерживаются два разных способа создания символических констант в виде строк в стиле C:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token keyword">char</span> name<span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token punctuation">{</span> <span class="token string">"Alex"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>        <span class="token comment">// const C-style строка инициализированная строковым литералом в стиле C</span>
+
+    <span class="token keyword">const</span> <span class="token keyword">char</span><span class="token operator">*</span> <span class="token keyword">const</span> color<span class="token punctuation">{</span> <span class="token string">"Orange"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// константный указатель на строковый литерал в стиле C</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> name <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> color <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>В C++ выделение памяти в каждом способе происходит несколько по-разному.</p>
+<p>В первом случае «Alex» помещается в где-то память. Затем программа выделяет память для массива в стиле C длиной 5 (четыре явных символа плюс нулевой терминатор) и инициализирует эту память строкой «Alex». Таким образом, у нас получается две копии «Alex» — одна где-то в глобальной памяти, а другая принадлежит переменной <em><strong>name</strong></em>. Поскольку <em><strong>name</strong></em> переменная является константой (и никогда не будет изменена), создание копии неэффективно.</p>
+<p>Во втором случае способ обработки этой ситуации компилятором определяется реализацией. Обычно происходит следующее: компилятор помещает строку «Orange» в область памяти только для чтения, а затем инициализирует указатель адресом этой строки.</p>
+<h2 id="part1.7">Вывод указателей и строк в стиле C</h2>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">int</span> narr<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">{</span> <span class="token number">9</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">1</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">char</span> carr<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">{</span> <span class="token string">"Hello!"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> <span class="token keyword">char</span><span class="token operator">*</span> ptr<span class="token punctuation">{</span> <span class="token string">"Alex"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> narr <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>  <span class="token comment">// 003AF738</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> carr <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>  <span class="token comment">// Hello</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> ptr <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>   <span class="token comment">// Alex</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+</div>
+</body>
+
+</html>
