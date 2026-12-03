@@ -30,8 +30,23 @@
 <li><a href="#part1.7">Вывод указателей и строк в стиле C</a></li>
 </ul>
 </li>
+<li><a href="#part2">Кодировки символов: ASCII и UTF-8</a>
+<ul>
+<li><a href="#ascii">Кодировка ASCII</a></li>
+<li><a href="#utf-8">Кодировка UTF-8</a></li>
+</ul>
+</li>
 </ol>
 <h2 id="вторая-часть-—-45-минут">Вторая часть — 45 минут</h2>
+<ol start="3">
+<li><a href="#part3">Арифметика указателей и индексация</a>
+<ul>
+<li><a href="#part3.1">Индексация реализуется с помощью арифметики указателей</a></li>
+<li><a href="#part3.2">Отрицательные индексы</a></li>
+<li><a href="#part3.3">Для обхода массива можно использовать арифметику указателей</a></li>
+</ul>
+</li>
+</ol>
 <hr>
 <h1 id="первая-часть">Первая часть</h1>
 <p>На лекции 2 рассматривались <a href="https://iu5git.github.io/cpp/meta/lecture-02.html#part4"><code>Литералы</code></a> — где определили строку как набор последовательных символов (например, «Hello, world!») и со <code>строковыми литералами</code> в стиле C и отметили, что строковый литерал в стиле C: «Hello, world!» имеет тип const char[14] (13 явно заданных символов плюс 1 скрытый символ-терминатор).</p>
@@ -188,6 +203,227 @@
     std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> narr <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>  <span class="token comment">// 003AF738</span>
     std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> carr <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>  <span class="token comment">// Hello</span>
     std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> ptr <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>   <span class="token comment">// Alex</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<h1 id="part2">2. Кодировки символов: ASCII и UTF-8</h1>
+<p>Массив <code>char</code> в памяти компьютера хранит не сами буквы, а их числовые коды. То, как число сопоставляется с конкретным символом, определяется кодировкой.</p>
+<h2 id="ascii">Кодировка ASCII</h2>
+<p><strong><a href="https://ru.cppreference.com/cpp/language/ascii">ASCII</a></strong> (<em>American Standard Code for Information Interchange</em>) — базовая 7-битная кодировка, в которой каждому символу выделяется 1 байт (используются числа от 0 до 127).</p>
+<ul>
+<li>Латиница, цифры и знаки препинания: занимают ровно 1 байт.</li>
+<li>Управляющие символы: коды 0–31 (например, <code>'\0'</code> имеет код 0, а перевод строки <code>'\n'</code> — код 10).</li>
+</ul>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">char</span> ch<span class="token punctuation">{</span> <span class="token string">'A'</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> ch <span class="token operator">&lt;&lt;</span> <span class="token string">" -&gt; "</span> <span class="token operator">&lt;&lt;</span> <span class="token keyword">static_cast</span><span class="token operator">&lt;</span><span class="token keyword">int</span><span class="token operator">&gt;</span><span class="token punctuation">(</span>ch<span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// A -&gt; 65</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Null terminator code: "</span> <span class="token operator">&lt;&lt;</span> <span class="token keyword">static_cast</span><span class="token operator">&lt;</span><span class="token keyword">int</span><span class="token operator">&gt;</span><span class="token punctuation">(</span><span class="token string">'\0'</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// 0</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<blockquote>
+<p><em><strong>В таблице ASCII нет кириллицы, иероглифов и эмодзи. Для их представления потребовались другие кодировки</strong></em></p>
+</blockquote>
+<h2 id="utf-8">Кодировка UTF-8</h2>
+<p><strong><a href="https://devtoolbox.fyi/ru/tools/unicode-character-table/?page=2&amp;cp=U%2B0429">UTF-8</a></strong> — современный стандарт кодирования текста (часть стандарта <code>Unicode</code>), который совместим с ASCII, но использует переменную длину символа (от 1 до 4 байт):</p>
+
+<table>
+<thead>
+<tr>
+<th align="left">Тип символа</th>
+<th align="left">Количество байт в UTF-8</th>
+<th align="left">Примеры</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">Символы ASCII</td>
+<td align="left"><strong>1 байт</strong></td>
+<td align="left"><code>'A'</code>, <code>'5'</code>, <code>'!'</code>, <code>'\0'</code></td>
+</tr>
+<tr>
+<td align="left">Кириллица, европейские алфавиты</td>
+<td align="left"><strong>2 байта</strong></td>
+<td align="left"><code>'А'</code>, <code>'я'</code>, <code>'ё'</code></td>
+</tr>
+<tr>
+<td align="left">Иероглифы, редкие символы</td>
+<td align="left"><strong>3 байта</strong></td>
+<td align="left"><code>'漢'</code>, <code>'€'</code></td>
+</tr>
+<tr>
+<td align="left">Эмодзи, математические символы</td>
+<td align="left"><strong>4 байта</strong></td>
+<td align="left"><code>'🚀'</code>, <code>'😊'</code></td>
+</tr>
+</tbody>
+</table><p>В C++11 и новее для явного указания строкового литерала в UTF-8 используется префикс <code>u8</code>:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">const</span> <span class="token keyword">char</span><span class="token operator">*</span> text<span class="token punctuation">{</span> <span class="token string">"Привет"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>      <span class="token comment">// обычно в UTF-8 (зависит от настроек компилятора)</span>
+<span class="token keyword">const</span> char8_t<span class="token operator">*</span> utf8_text<span class="token punctuation">{</span> u8<span class="token string">"Привет"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// строгий тип для UTF-8 (начиная с C++20)</span>
+</code></pre>
+<h3 id="подводные-камни-utf-8-в-c-строках">Подводные камни UTF-8 в C-строках</h3>
+<p>Поскольку <code>char</code> в C++ имеет размер 1 байт, один символ кириллицы в UTF-8 занимает сразу два элемента массива <code>char[]</code>.</p>
+<p><em><strong>Проблема №1</strong></em>: <code>strlen()</code> считает байты, а не буквы</p>
+<p>Функция <code>std::strlen()</code> просто ищет первый нулевой байт ‘\0’. Для кириллицы она вернет число, в два раза превышающее количество видимых символов:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;cstring&gt;</span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token keyword">char</span> en<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">{</span> <span class="token string">"Hello"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>  <span class="token comment">// 5 латинских букв</span>
+    <span class="token keyword">const</span> <span class="token keyword">char</span> ru<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">{</span> <span class="token string">"Привет"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// 6 кириллических букв</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"en strlen: "</span> <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">strlen</span><span class="token punctuation">(</span>en<span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// 5</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"ru strlen: "</span> <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">strlen</span><span class="token punctuation">(</span>ru<span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// 12 (по 2 байта на букву!)</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"ru sizeof: "</span> <span class="token operator">&lt;&lt;</span> <span class="token keyword">sizeof</span><span class="token punctuation">(</span>ru<span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>      <span class="token comment">// 13 (12 байт + '\0')</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p><em><strong>Проблема №2</strong></em>: Обращение по индексу <code>str[i]</code> ломает символ</p>
+<p>Если попытаться вывести или изменить отдельный элемент <code>char[]</code> с кириллицей, обращение только к половине символа:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">char</span> ru<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">{</span> <span class="token string">"Привет"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> ru<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// Выведет «битый» символ (только первый байт буквы 'П')</span>
+</code></pre>
+<blockquote>
+<p><em>Вывод для практики:</em></p>
+<ul>
+<li><em>C-строки и функции из <code>&lt;cstring&gt;</code> (такие как <code>strlen</code>, <code>strcpy</code>, <code>strcmp</code>) работают побайтово и корректно обрабатывают количество символов только для однобайтовых кодировок вроде <strong>ASCII</strong>.</em></li>
+<li><em>При работе с русским текстом в <strong>UTF-8</strong> длина строки в байтах (<code>strlen</code>) не равна количеству букв на экране.</em></li>
+</ul>
+</blockquote>
+<hr>
+<h1 id="вторая-часть">Вторая часть</h1>
+<h1 id="part3">3. Арифметика указателей и индексация</h1>
+<p><strong>Арифметика указателей</strong> — это возможность, позволяющая применять к указателю определенные целочисленные арифметические операторы (сложение, вычитание, увеличение или уменьшение) для получения нового адреса в памяти.</p>
+<p>Для некоторого указателя <code>ptr</code> выражение <code>ptr + 1</code> возвращает адрес следующего объекта в памяти (исходя из типа, на который он указывает). Так, если <code>ptr</code> имеет тип <code>int*</code>, а размер <code>int</code> составляет 4 байта, то <code>ptr + 1</code> вернет адрес памяти, который находится на 4 байта дальше <code>ptr</code>, а <code>ptr + 2</code> — адрес, находящийся на 8 байт дальше <code>ptr</code>.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">int</span> x <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> <span class="token keyword">int</span><span class="token operator">*</span> ptr<span class="token punctuation">{</span> <span class="token operator">&amp;</span>x <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> ptr <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> <span class="token punctuation">(</span>ptr <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> <span class="token punctuation">(</span>ptr <span class="token operator">+</span> <span class="token number">2</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>   <span class="token comment">// 00AFFD80 00AFFD84 00AFFD88</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Арифметика указателей также работает с вычитанием. Получив некоторый указатель <code>ptr</code>, <code>ptr - 1</code> функция возвращает адрес предыдущего объекта в памяти (в зависимости от типа, на который указывает указатель).</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">int</span> x <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> <span class="token keyword">int</span><span class="token operator">*</span> ptr<span class="token punctuation">{</span> <span class="token operator">&amp;</span>x <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// assume 4 byte ints</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> ptr <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> <span class="token punctuation">(</span>ptr <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> <span class="token punctuation">(</span>ptr <span class="token operator">-</span> <span class="token number">2</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>   <span class="token comment">// 00AFFD80 00AFFD7C 00AFFD78</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Применение операторов инкремента <code>++</code> и декремента <code>--</code> к указателю делает то же самое, что и сложение и вычитание указателя соответственно, но при этом фактически изменяет сам адрес, хранящийся в указателе.</p>
+<h2 id="part3.1">Индексация реализуется с помощью арифметики указателей</h2>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token keyword">int</span> arr<span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token punctuation">{</span> <span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">1</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token comment">// используя индексацию, чтобы получить адреса и значения элементов нашего массива.</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token operator">&amp;</span>arr<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span> <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> <span class="token operator">&amp;</span>arr<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> <span class="token operator">&amp;</span>arr<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> arr<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span> <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> arr<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> arr<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    <span class="token comment">// используя арифметику указателей</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> arr<span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> <span class="token punctuation">(</span>arr<span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> <span class="token punctuation">(</span>arr<span class="token operator">+</span> <span class="token number">2</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token operator">*</span>arr<span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> <span class="token operator">*</span><span class="token punctuation">(</span>arr<span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> <span class="token operator">*</span><span class="token punctuation">(</span>arr<span class="token operator">+</span> <span class="token number">2</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<pre class=" language-text"><code class="prism  language-text">00AFFD80 00AFFD84 00AFFD88
+3 2 1
+00AFFD80 00AFFD84 00AFFD88
+3 2 1
+</code></pre>
+<p>Поскольку элементы массива всегда располагаются в памяти последовательно, если <code>arr</code> указатель указывает на <code>элемент 0</code> массива, <code>*(arr + n)</code> функция вернет <code>n-й элемент</code> массива.</p>
+<h2 id="part3.2">Отрицательные индексы</h2>
+<p>Индекс массива в стиле C может быть либо беззнаковым целым числом, либо знаковым целым числом. Иными словами можно индексировать массив в стиле C с помощью отрицательного индекса.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token keyword">int</span> arr<span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token punctuation">{</span> <span class="token number">9</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">5</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">const</span> <span class="token keyword">int</span><span class="token operator">*</span> ptr <span class="token punctuation">{</span> <span class="token operator">&amp;</span>arr<span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// указатель ptr на 3-й элемент</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token operator">*</span>ptr <span class="token operator">&lt;&lt;</span> ptr<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>        <span class="token comment">//  66</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token operator">*</span><span class="token punctuation">(</span>ptr<span class="token number">-1</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> ptr<span class="token punctuation">[</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>   <span class="token comment">//  77</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<h2 id="part3.3">Для обхода массива можно использовать арифметику указателей</h2>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token keyword">int</span> n<span class="token punctuation">{</span><span class="token number">5</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> arr<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">{</span> <span class="token number">9</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">1</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">const</span> <span class="token keyword">int</span><span class="token operator">*</span> begin<span class="token punctuation">{</span> arr <span class="token punctuation">}</span><span class="token punctuation">;</span>        <span class="token comment">// begin указывает на начальный элемент</span>
+    <span class="token keyword">const</span> <span class="token keyword">int</span><span class="token operator">*</span> end<span class="token punctuation">{</span> arr <span class="token operator">+</span> n <span class="token punctuation">}</span><span class="token punctuation">;</span>      <span class="token comment">// end указывает на элемент, следующий за последним</span>
+
+    <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token punctuation">;</span> begin <span class="token operator">!=</span> end<span class="token punctuation">;</span> <span class="token operator">++</span>begin<span class="token punctuation">)</span><span class="token punctuation">{</span>  <span class="token comment">// перебирать элементы от begin до end</span>
+
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token operator">*</span>begin <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<blockquote>
+<p><em><strong>Для указателя, указывающего на элемент массива в стиле C, арифметические операции с указателями допустимы до тех пор, пока результирующий адрес совпадает с адресом допустимого элемента массива или на единицу больше последнего элемента. Если в результате арифметических операций с указателями получается адрес, выходящий за эти границы, это неопределенное поведение (даже если результат не разыменовывается)</strong></em></p>
+</blockquote>
+<h3 id="циклы-for-основанные-на-диапазонах-для-массивов-в-стиле-c-реализованы-с-использованием-арифметики-указателей">Циклы <code>for</code>, основанные на диапазонах, для массивов в стиле C реализованы с использованием арифметики указателей</h3>
+<p>Цикл <code>for</code>, использующий диапазон значений:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">constexpr</span> <span class="token keyword">int</span> arr<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">{</span> <span class="token number">9</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">1</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">int</span> e <span class="token operator">:</span> arr<span class="token punctuation">)</span><span class="token punctuation">{</span>          <span class="token comment">// перебирать элементы от begin до end</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> e <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span><span class="token punctuation">;</span>  <span class="token comment">//разыменовываем переменную цикла для получения текущего элемента</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Цикл <code>for (int e : arr)</code> (<em>range-based for</em>) — это «синтаксический сахар», который компилятор под капотом разворачивает в обычный цикл с указателями и явным разыменованием *</p>
+<p>В документации по <code>циклам for</code>, основанным на диапазонах обычно они реализуются примерно так:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token punctuation">{</span>
+    <span class="token keyword">auto</span> __begin <span class="token operator">=</span> begin<span class="token operator">-</span>expr<span class="token punctuation">;</span>
+    <span class="token keyword">auto</span> __end <span class="token operator">=</span> end<span class="token operator">-</span>expr<span class="token punctuation">;</span>
+
+    <span class="token keyword">for</span> <span class="token punctuation">(</span> <span class="token punctuation">;</span> __begin <span class="token operator">!=</span> __end<span class="token punctuation">;</span> <span class="token operator">++</span>__begin<span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+        range<span class="token operator">-</span>declaration <span class="token operator">=</span> <span class="token operator">*</span>__begin<span class="token punctuation">;</span>
+        оператор цикла<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Заменим <code>цикл for</code>, основанный на диапазоне, в предыдущем примере на следующую реализацию:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">int</span> arr<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">{</span> <span class="token number">9</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">1</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">auto</span> __begin <span class="token operator">=</span> arr<span class="token punctuation">;</span>                <span class="token comment">// arr — начальное выражение</span>
+    <span class="token keyword">auto</span> __end <span class="token operator">=</span> arr <span class="token operator">+</span> std<span class="token operator">::</span><span class="token function">size</span><span class="token punctuation">(</span>arr<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// конечное выражение</span>
+
+    <span class="token keyword">for</span> <span class="token punctuation">(</span> <span class="token punctuation">;</span> __begin <span class="token operator">!=</span> __end<span class="token punctuation">;</span> <span class="token operator">++</span>__begin<span class="token punctuation">)</span><span class="token punctuation">{</span>
+        <span class="token keyword">auto</span> e <span class="token operator">=</span> <span class="token operator">*</span>__begin<span class="token punctuation">;</span>         <span class="token comment">// e объявление элемента диапазона (или range-declaration)</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> e <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span><span class="token punctuation">;</span>     <span class="token comment">// инструкция цикла loop-statement</span>
+    <span class="token punctuation">}</span>
 
     <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span>
