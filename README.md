@@ -15,6 +15,7 @@ https://iu5git.github.io/cpp/
      - [Лекция 5](https://iu5git.github.io/cpp/meta/lecture-05.html)
      - [Лекция 6](https://iu5git.github.io/cpp/meta/lecture-06.html)
      - [Лекция 7](https://iu5git.github.io/cpp/meta/lecture-07.html)
+     - [Лекция 8](https://iu5git.github.io/cpp/meta/lecture-08.html)
      - [Лекция 12](https://iu5git.github.io/cpp/meta/lecture-12.html)
  - Лабораторные работы
 	 - [Лабораторная работа 0.1](https://iu5git.github.io/cpp/meta/lab-00_1.html)
