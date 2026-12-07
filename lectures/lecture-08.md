@@ -459,11 +459,11 @@ int main(){
 int main(){
     int arr[]{ 9, 7, 5, 3, 1 };
 
-    auto __begin = arr;                // arr — начальное выражение
-    auto __end = arr + std::size(arr); // конечное выражение
+    int __begin = arr;                // arr — начальное выражение
+    int __end = arr + std::size(arr); // конечное выражение
 
     for ( ; __begin != __end; ++__begin){
-        auto e = *__begin;         // e объявление элемента диапазона (или range-declaration)
+        int e = *__begin;         // e объявление элемента диапазона (или range-declaration)
         std::cout << e << ' ';     // инструкция цикла loop-statement
     }
 
