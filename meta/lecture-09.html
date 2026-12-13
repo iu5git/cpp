@@ -1,0 +1,460 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>lecture-09</title>
+  <link rel="stylesheet" href="https://stackedit.io/style.css" />
+</head>
+
+<body class="stackedit">
+  <div class="stackedit__html"><h6 id="лекции-по-курсу-основы-программирования-мгту-им.-баумана-кафедра-иу5"><em>Лекции по курсу “Основы программирования” МГТУ им. Баумана кафедра ИУ5</em></h6>
+<h1 id="лекция-9.-динамическая-память-new-delete-new-delete">Лекция 9. Динамическая память: <code>new</code>, <code>delete</code>, <code>new[]</code>, <code>delete[]</code></h1>
+<p><strong>Курс:</strong> Основы программирования на C++<br>
+<strong>Продолжительность:</strong> 2 × 45 минут</p>
+<h1 id="план">План</h1>
+<h2 id="первая-часть-—-45-минут">Первая часть — 45 минут</h2>
+<ol>
+<li><a href="#part1">Динамическое распределение отдельных переменных</a>
+<ul>
+<li><a href="#part1.1">Инициализация динамически выделенной переменной</a></li>
+<li><a href="#part1.2">Удаление одной переменной</a></li>
+<li><a href="#part1.3">Висячие указатели</a></li>
+<li><a href="#part1.4">Оператор <code>new</code> может завершиться неудачей</a></li>
+<li><a href="#part1.5">Нулевые указатели и динамическое выделение памяти</a></li>
+<li><a href="#part1.6">Утечки памяти</a></li>
+</ul>
+</li>
+<li><a href="#part2">Динамическое выделение памяти в массивах</a>
+<ul>
+<li><a href="#part2.1">Динамическое удаление массивов</a></li>
+<li><a href="#part2.2">Инициализация динамически выделенных массивов</a></li>
+<li><a href="#part2.3">Изменение размера массивов</a></li>
+</ul>
+</li>
+</ol>
+<h2 id="вторая-часть-—-45-минут">Вторая часть — 45 минут</h2>
+<ol start="3">
+<li><a href="#part3">Указатели на указатели и динамические многомерные массивы</a>
+<ul>
+<li><a href="#part3.1">Указатели на указатели</a></li>
+<li><a href="#part3.2">Массивы указателей</a></li>
+<li><a href="#part3.3">Двумерные динамически выделяемые массивы</a></li>
+<li><a href="#part3.4">Передача указателя по адресу</a></li>
+<li><a href="#part3.5">Указатель на указатель на указатель на…</a></li>
+</ul>
+</li>
+<li><a href="#part4">Указатели на void (неспецифицированные указатели)</a>
+<ul>
+<li><a href="#part4.1">Дополнительные особенности указателей на <code>void</code></a></li>
+</ul>
+</li>
+</ol>
+<hr>
+<h1 id="первая-часть">Первая часть</h1>
+<p>Язык программирования C++ поддерживает три основных типа выделения памяти.</p>
+<ul>
+<li><em><strong>Статическое выделение памяти</strong></em> применяется к статическим и глобальным объектам (размещаемым в сегменте данных, например, <code>.data</code> или <code>.bss</code>). Аллокация адресного пространства для таких объектов осуществляется однократно при инициализации процесса, а их время жизни (<em>storage duration</em>) совпадает с полным жизненным циклом программы.</li>
+<li><em><strong>Автоматическое выделение памяти</strong></em> применяется к формальным параметрам функций и локальным переменным (размещаемым на стеке вызовов). Память для этих типов переменных выделяется при входе в соответствующий блок и освобождается при выходе из него столько раз, сколько необходимо.</li>
+<li><em><strong>Динамическое распределение памяти</strong></em> (аллокация в динамической области памяти — <code>куче</code> (<code>heap</code>), или <em>free store</em>) является предметом рассмотрения данной лекции.</li>
+</ul>
+<p><em><strong>Статическая</strong></em> и <em><strong>автоматическая</strong></em> модели управления памятью имеют две общие черты:</p>
+<ul>
+<li>Размер переменной/массива должен быть известен на этапе компиляции.</li>
+<li>Выделение и освобождение памяти происходит автоматически (при создании/уничтожении переменной).</li>
+</ul>
+<p>В большинстве случаев это вполне приемлемо. Однако можно столкнуться с ситуациями, когда одно или оба этих ограничения вызывают проблемы, обычно при работе с внешними данными (пользовательскими или файловыми).</p>
+<p>В частности, может потребоваться строковый буфер для хранения имени пользователя, длина которого неизвестна до момента непосредственного ввода. Другим примером служит считывание массива записей с внешнего носителя, когда точное количество элементов заранее не определено. Аналогичная ситуация возникает при разработке игрового приложения с динамически изменяющимся количеством объектов (например, противников, которые уничтожаются и создаются заново в реальном времени), взаимодействующих с игроком.</p>
+<p>При необходимости объявлять размеры всех структур данных на этапе компиляции (<em>compile-time</em>) единственной доступной стратегией является приближённая оценка верхней границы требуемого объёма памяти с расчётом на её достаточность:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">char</span> name<span class="token punctuation">[</span><span class="token number">25</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+Record record<span class="token punctuation">[</span><span class="token number">500</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+Monster monster<span class="token punctuation">[</span><span class="token number">40</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+Polygon rendering<span class="token punctuation">[</span><span class="token number">30000</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Данный архитектурный подход является неоптимальным как минимум по четырём причинам:</p>
+<ul>
+<li>
+<p>Во-первых, это приводит к нерациональному использованию памяти, если переменные фактически не используются. Например, выделяется 25 символов для каждого имени, но имена в среднем имеют длину всего 12 символов, мы используем более чем в два раза больше памяти, чем действительно нужно. Или рассмотрим массив рендеринга, приведенный выше: если рендеринг использует только 10 000 полигонов, то у нас остается неиспользованной память, эквивалентная 20 000 полигонам!</p>
+</li>
+<li>
+<p>Во-вторых, как определить, какие части памяти фактически используются? Для строк это просто: строка, начинающаяся с <code>\0</code>, явно не используется. Но как насчет <code>monster[24]</code>? Жив он или мертв прямо сейчас? Был ли он вообще инициализирован? Это требует наличия способа определить статус каждого монстра, что добавляет сложности и может потребовать дополнительной памяти.</p>
+</li>
+<li>
+<p>В-третьих, большинство обычных переменных (включая массивы фиксированного размера) выделяются в области памяти, называемой стеком (<em>stack</em>). Объём стековой памяти для программы обычно довольно мал — компиляторы вроде <strong>GCC</strong> или <strong>Clang</strong> в Linux и macOS по умолчанию опираются на настройки операционной системы, где лимит стека чаще всего составляет 8 МБ, а в <strong>MinGW</strong> под Windows — всего 1 или 2 МБ. Если превысить этот лимит, произойдёт переполнение стека (<code>stack overflow</code>), и операционная система, скорее всего, аварийно завершит программу.</p>
+</li>
+<li>
+<p>В-четвёртых, что наиболее критично, статическое резервирование порождает искусственные ограничения функциональности и риск выхода за границы выделенного буфера (<code>buffer overflow</code>). В сценарии, когда входной поток содержит 600 записей при статически зарезервированном буфере на 500 элементов, программа вынуждена либо прервать выполнение с генерацией исключения/кода ошибки, либо усечь входные данные до 500 элементов, либо — при отсутствии явной проверки границ — допустить запись за пределы массива record, что провоцирует неопределённое поведение (<code>undefined behavior</code>) и повреждение смежных структур данных в памяти.</p>
+</li>
+</ul>
+<p>Указанные архитектурные ограничения эффективно устраняются посредством механизма динамического распределения памяти. Динамическая аллокация представляет собой программный интерфейс, позволяющий процессу на этапе выполнения (<em>runtime</em>) запрашивать у менеджера памяти операционной системы блоки виртуального адресного пространства по мере возникновения потребности. Данный ресурс выделяется не из строго лимитированного сегмента стека вызовов, а из значительно более обширного пула динамической памяти, управляемого ядром ОС и средой выполнения, — кучи (<em>heap</em>, или <em>free store</em> в терминологии стандарта C++). На современных вычислительных архитектурах доступный объём кучи может достигать нескольких гигабайт (ограничиваясь лишь объёмом физической ОЗУ, файла подкачки и разрядностью адресного пространства).</p>
+<h1 id="part1">1. Динамическое распределение отдельных переменных</h1>
+<p>Для динамического выделения памяти для одной переменной используется обычная (не массивная) форма оператора <code>new</code>:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span><span class="token operator">*</span> ptr<span class="token punctuation">{</span><span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Доступ к объектам, выделенным в куче, обычно медленнее, чем доступ к объектам, выделенным в стеке. Поскольку компилятор знает адрес объектов, выделенных в стеке, он может обратиться непосредственно к этому адресу, чтобы получить значение. Доступ к объектам, выделенным в куче, обычно осуществляется через указатель. Это требует двух шагов: один для получения адреса объекта (из указателя), и другой для получения значения.</p>
+<p>Аллокация и деаллокация объектов в сегменте стека выполняются автоматически. Программисту не требуется напрямую оперировать адресами памяти — соответствующие инструкции генерируются компилятором самостоятельно.</p>
+<p>Для объектов, размещаемых в <em>куче</em> (динамической памяти), управление жизненным циклом не является автоматическим и требует явного контроля со стороны разработчика. Следовательно, необходим однозначный механизм идентификации конкретного инстанцированного в <em>куче</em> объекта для последующего инициирования его деструкции. В качестве такого идентификатора выступает адрес объекта в виртуальном адресном пространстве.</p>
+<p>При вызове оператор <code>new</code> возвращает указатель, содержащий адрес памяти вновь аллоцированного объекта. Как правило, этот адрес сохраняется в переменной-указателе для обеспечения последующего доступа к объекту (разыменования) и, в конечном счёте, его явного освобождения.</p>
+<h2 id="part1.1">Инициализация динамически выделенной переменной</h2>
+<p>При динамическом выделении памяти для переменной её также можно инициализировать с помощью прямой инициализации или униформной инициализации:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span><span class="token operator">*</span> ptr1<span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token keyword">int</span> <span class="token punctuation">(</span><span class="token number">5</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">int</span><span class="token operator">*</span> ptr2<span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token keyword">int</span> <span class="token punctuation">{</span> <span class="token number">6</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre>
+<h2 id="part1.2">Удаление одной переменной</h2>
+<p>По завершении работы с динамически аллоцированным объектом необходимо явно инициировать возврат занятого им участка адресного пространства для последующего переиспользования. Для единичных объектов данная операция выполняется посредством скалярной (немассивной) формы оператора <code>delete</code>:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+<span class="token keyword">delete</span> ptr<span class="token punctuation">;</span> <span class="token comment">// деаллокация области памяти по адресу ptr и её возврат менеджеру памяти ОС</span>
+ptr <span class="token operator">=</span> <span class="token keyword">nullptr</span><span class="token punctuation">;</span> <span class="token comment">// обнуление указателя (предотвращение образования висячего указателя)</span>
+</code></pre>
+<h3 id="что-значит-удалить-память">Что значит удалить память?</h3>
+<p>Оператор удаления на самом деле ничего не удаляет. Он просто возвращает указанную область памяти обратно операционной системе. После этого операционная система может переназначить эту память другому приложению (или этому приложению позже).</p>
+<p>Хотя синтаксис может создать впечатление, что мы удаляем переменную, это не так! Переменная-указатель сохраняет ту же область видимости, что и раньше, и ей можно присвоить новое значение (например, nullptr), как и любой другой переменной.</p>
+<p>Удаление указателя, не указывающего на динамически выделенную память, может привести к негативным последствиям.</p>
+<h2 id="part1.3">Висячие указатели</h2>
+<p>В C++ не даются никакие гарантии относительно того, что произойдет с содержимым освобожденной памяти или со значением удаляемого указателя. В большинстве случаев память, возвращаемая операционной системе, будет содержать те же значения, что и до возврата, а указатель останется указывать на освобожденную память.</p>
+<p>Указатель, указывающий на освобожденную память, называется <strong>висячим указателем</strong>. Разыменование или удаление висячего указателя приведет к неопределенному поведению.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">int</span><span class="token operator">*</span> ptr<span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token keyword">int</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token operator">*</span>ptr <span class="token operator">=</span> <span class="token number">7</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">delete</span> ptr<span class="token punctuation">;</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token operator">*</span>ptr<span class="token punctuation">;</span> <span class="token comment">// Попытка разыменования висячего указателя (dangling pointer) инициирует неопределённое поведение (undefined behavior) программы.</span>
+    <span class="token keyword">delete</span> ptr<span class="token punctuation">;</span> <span class="token comment">// повторная деаллокация уже освобождённого блока памяти (double free) также инициирует неопределённое поведение (undefined behavior).</span>
+
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>В приведенной выше программе значение 7, ранее присвоенное выделенной памяти, вероятно, останется там, но возможно, что значение по этому адресу памяти могло измениться. Также возможно, что память выделена другому приложению (или для собственного использования операционной системой), и попытка доступа к этой памяти приведет к завершению работы программы операционной системой.</p>
+<p>Освобождение памяти может привести к появлению множества висячих указателей.</p>
+<blockquote>
+<p>Рекомендации по использованию</p>
+<ul>
+<li>
+<p>Старайтесь избегать ситуации, когда несколько указателей указывают на один и тот же участок динамической памяти. Если это невозможно, четко укажите, какой указатель «владеет» памятью (и отвечает за ее удаление), а какие указатели просто обращаются к ней.</p>
+</li>
+<li>
+<p>Удалённым указателям следует присвоить значение nullptr, если только они не выйдут из области видимости сразу после удаления.</p>
+</li>
+</ul>
+</blockquote>
+<h2 id="part1.4">Оператор <code>new</code> может завершиться неудачей</h2>
+<p>При запросе памяти у операционной системы в редких случаях у неё может не оказаться свободного ресурса для выполнения запроса.</p>
+<p>По умолчанию при сбое оператор <code>new</code> генерирует исключение <code>std::bad_alloc</code>.</p>
+<p>Если это исключение не перехватить и не обработать должным образом, программа аварийно завершится с ошибкой необработанного исключения.</p>
+<p>Во многих случаях генерация исключения оператором <code>new</code> (или аварийное завершение программы) нежелательна, поэтому существует альтернативная форма <code>new</code>, предписывающая возвращать нулевой указатель при невозможности выделить память. Для этого между ключевым словом <code>new</code> и типом выделяемых данных добавляется константа <code>std::nothrow</code>:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span><span class="token operator">*</span> value <span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token punctuation">(</span>std<span class="token operator">::</span>nothrow<span class="token punctuation">)</span> <span class="token keyword">int</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// value получит значение nullptr, если выделить память под int не удастся</span>
+</code></pre>
+<p>В приведённом примере при ошибке выделения памяти оператор <code>new</code> вернёт нулевой указатель вместо адреса выделенного блока.</p>
+<blockquote>
+<p>Попытка разыменовать такой указатель приведёт к неопределённому поведению (наиболее вероятный исход — аварийное завершение программы). Следовательно, обязательной практикой является проверка всех запросов на выделение памяти перед её использованием:</p>
+</blockquote>
+<pre class=" language-cpp"><code class="prism  language-cpp">    <span class="token keyword">int</span><span class="token operator">*</span> value <span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token punctuation">(</span>std<span class="token operator">::</span>nothrow<span class="token punctuation">)</span> <span class="token keyword">int</span><span class="token punctuation">{</span><span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>value<span class="token punctuation">)</span><span class="token punctuation">{</span> <span class="token comment">// обработка случая, когда new вернул nullptr</span>
+
+    <span class="token comment">// Логика обработки ошибки</span>
+    std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"Ошибка выделения памяти\n"</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+</code></pre>
+<p>Поскольку запросы памяти через <code>new</code> завершаются отказом крайне редко (и практически никогда — в среде разработки), эту проверку часто упускают.</p>
+<h2 id="part1.5">Нулевые указатели и динамическое выделение памяти</h2>
+<p>Нулевые указатели (указатели, которым присвоено значение <code>nullptr</code>) особенно полезны при работе с динамическим выделением памяти. В контексте динамического выделения памяти нулевой указатель, по сути, означает: «Для этого указателя не выделена память». Это позволяет условно выделять память:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>ptr<span class="token punctuation">)</span>
+    ptr <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Освобождение памяти по указателю со значением <code>nullptr</code> не имеет никакого эффекта. Следовательно, в следующем нет необходимости:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">if</span> <span class="token punctuation">(</span>ptr<span class="token punctuation">)</span>
+    <span class="token keyword">delete</span> ptr<span class="token punctuation">;</span>
+</code></pre>
+<p>Можно просто написать:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">delete</span> ptr<span class="token punctuation">;</span>
+</code></pre>
+<p>Если <code>ptr</code> не равен <code>nullptr</code>, динамически выделенная память будет удалена. Если <code>ptr</code> равен <code>nullptr</code>, ничего не произойдет.</p>
+<blockquote>
+<p>Удаление нулевого указателя допустимо и ничего не меняет. Нет необходимости использовать условия для операторов удаления.</p>
+</blockquote>
+<h2 id="part1.6">Утечки памяти</h2>
+<p>Динамически выделенная память остается выделенной до тех пор, пока она не будет явно освобождена или пока программа не завершится (и операционная система не очистит ее, если ваша операционная система это делает). Однако указатели, используемые для хранения динамически выделенных адресов памяти, подчиняются обычным правилам области видимости для локальных переменных. Это несоответствие может создавать интересные проблемы.</p>
+<p>Рассмотрим следующую функцию:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">void</span> <span class="token function">doSomething</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">int</span><span class="token operator">*</span> ptr<span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">{</span><span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Эта функция динамически выделяет целочисленный объект, но никогда не освобождает его с помощью команды <code>delete</code>. Поскольку указатели являются обычными переменными, после завершения функции переменная <code>ptr</code> выйдет из области видимости. А поскольку <code>ptr</code> — единственная переменная, хранящая адрес динамически выделенного целого числа, после уничтожения <code>ptr</code> больше не будет ссылок на динамически выделенную память. Это означает, что программа «потеряла» адрес динамически выделенной памяти. В результате этот динамически выделенный объект не может быть удален.</p>
+<p>Это называется <em><strong>утечкой памяти</strong></em>. Утечки памяти происходят, когда ваша программа теряет адрес некоторого бита динамически выделенной памяти, прежде чем вернуть его операционной системе. В этом случае ваша программа не может удалить динамически выделенную память, потому что она больше не знает, где она находится. Операционная система также не может использовать эту память, поскольку она считает, что эта память все еще используется вашей программой.</p>
+<p>Утечки памяти расходуют свободную память во время работы программы, уменьшая объем памяти, доступной не только для этой программы, но и для других. Программы с серьезными проблемами утечек памяти могут использовать всю доступную память, что приводит к замедлению работы всей системы или даже к сбою. Только после завершения работы программы операционная система может очистить и «освободить» всю утекшую память.</p>
+<p>Хотя утечки памяти могут возникать из-за выхода указателя из области видимости, существуют и другие способы возникновения утечек памяти. Например, утечка памяти может произойти, если указателю, содержащему адрес динамически выделенной памяти, присваивается другое значение:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> value <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">;</span>
+<span class="token keyword">int</span><span class="token operator">*</span> ptr<span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">{</span><span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// выделяется память</span>
+ptr <span class="token operator">=</span> <span class="token operator">&amp;</span>value<span class="token punctuation">;</span> <span class="token comment">// старый адрес потерян и это приводит к утечке памяти (memory leak)</span>
+</code></pre>
+<p>Это можно исправить, удалив указатель перед его повторным присвоением:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> value<span class="token punctuation">{</span> <span class="token number">5</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">int</span><span class="token operator">*</span> ptr<span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">{</span><span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// выделяется память</span>
+<span class="token keyword">delete</span> ptr<span class="token punctuation">;</span> <span class="token comment">// возвращаем память операционной системе</span>
+ptr <span class="token operator">=</span> <span class="token operator">&amp;</span>value<span class="token punctuation">;</span> <span class="token comment">// переназначаем указатель на адрес переменной value</span>
+</code></pre>
+<p>Кроме того, утечка памяти может возникнуть и из-за двойного выделения памяти:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span><span class="token operator">*</span> ptr<span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">{</span><span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+ptr <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// старый адрес потерян — результат: утечка памяти</span>
+</code></pre>
+<p>Адрес, полученный в результате второго выделения памяти, перезаписывает адрес первого выделения. Следовательно, первое выделение памяти приводит к утечке памяти!</p>
+<h3 id="заключение">Заключение</h3>
+<ul>
+<li>
+<p>Операторы <code>new</code> и <code>delete</code> позволяют динамически выделять память под одиночные переменные.</p>
+</li>
+<li>
+<p>Динамически выделенная память имеет динамическое время жизни (<em>dynamic storage duration</em>) и остаётся занятой до тех пор, пока не будет освобождена явно или пока не завершится выполнение программы.</p>
+</li>
+<li>
+<p>Следует избегать разыменования висячих или нулевых указателей.</p>
+</li>
+</ul>
+<h1 id="part2">2. Динамическое выделение памяти в массивах</h1>
+<p>Помимо динамического выделения отдельных значений, можно динамически выделять массивы переменных. В отличие от фиксированного массива, размер которого должен быть установлен на этапе компиляции, динамическое выделение массива позволяет выбирать длину массива во время выполнения (это означает, что длина не обязательно должна быть <code>constexpr</code>).</p>
+<p>Для динамического выделения и освобождения памяти под массив используются массивные формы операторов <code>new</code> и <code>delete</code> (часто называемые <code>new[]</code> и <code>delete[]</code>):</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;cstddef&gt;</span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Введите целое положительное число: "</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>size_t length<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cin <span class="token operator">&gt;&gt;</span> length<span class="token punctuation">;</span>
+
+    <span class="token keyword">int</span><span class="token operator">*</span> array<span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">[</span>length<span class="token punctuation">]</span><span class="token punctuation">{</span><span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Выделен массив целых чисел длиной "</span> <span class="token operator">&lt;&lt;</span> length <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    array<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">delete</span><span class="token punctuation">[</span><span class="token punctuation">]</span> array<span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Поскольку мы выделяем массив, C++ знает, что следует использовать версию оператора <code>new</code> для массивов, а не для скаляров. По сути, вызывается оператор <code>new[]</code>, даже несмотря на то, что квадратные скобки <code>[]</code> не стоят рядом с ключевым словом <code>new</code>.</p>
+<p>Длина динамически выделяемых массивов имеет тип <code>std::size_t</code>. Если для задания длины используется неконстантная переменная (<em>non-constexpr</em>) типа <code>int</code>, её необходимо явно привести к типу <code>std::size_t</code> с помощью <code>static_cast</code>, поскольку такое преобразование считается сужающим (<em>narrowing conversion</em>), и в противном случае компилятор выдаст предупреждение.</p>
+<p>Поскольку эта память выделяется из другого места, чем память, используемая для массивов фиксированной длины, размер массива может быть довольно большим. Можно запустить приведенную выше программу и без проблем выделить массив длиной 1 000 000 (или, возможно, даже 100 000 000). Поэтому программы, которым необходимо выделить большой объем памяти в C++, обычно делают это динамически.</p>
+<h2 id="part2.1">Динамическое удаление массивов</h2>
+<p>При удалении динамически выделенного массива необходимо использовать массивоподобный вариант команды <code>delete</code>, то есть <code>delete[]</code>.</p>
+<p>Это указывает на необходимость освобождения памяти для нескольких переменных, а не для одной. Одна из самых распространённых ошибок, которые допускают начинающие программисты при работе с динамическим выделением памяти, — использование <code>delete</code> вместо <code>delete[]</code> при освобождении динамически выделенного массива. Применение скалярной версии <code>delete</code> к массиву приведёт к неопределённому поведению, такому как повреждение данных, утечки памяти, сбои или другие проблемы.</p>
+<p>Один из часто задаваемых вопросов об использовании массива delete[] звучит так: «Как массив delete узнает, сколько памяти нужно удалить?» Ответ заключается в том, что массив new[] отслеживает, сколько памяти было выделено для переменной, чтобы массив delete[] мог удалить нужное количество. К сожалению, эта информация о размере/длине недоступна программисту.</p>
+<h3 id="динамические-массивы-практически-идентичны-фиксированным-массивам">Динамические массивы практически идентичны фиксированным массивам</h3>
+<p>Динамический массив изначально представляет собой указатель на начальный элемент массива. Следовательно, он имеет те же ограничения, что и фиксированные массивы, поскольку не знает своей длины или размера. Динамический массив функционирует идентично массиву с фиксированным размером, за исключением того, что <em><strong>программист отвечает за освобождение памяти</strong></em> динамического массива с помощью ключевого слова <code>delete[]</code>.</p>
+<h2 id="part2.2">Инициализация динамически выделенных массивов</h2>
+<p>Если необходимо инициализировать динамически выделенный массив нулями, синтаксис довольно прост:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span><span class="token operator">*</span> array<span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">[</span>length<span class="token punctuation">]</span><span class="token punctuation">{</span><span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre>
+<p>До C++11 не существовало простого способа инициализировать динамический массив ненулевым значением (списки инициализаторов работали только для фиксированных массивов). Это означало, что приходилось перебирать массив и явно присваивать значения элементам.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span><span class="token operator">*</span> array <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+array<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token number">9</span><span class="token punctuation">;</span>
+array<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token number">7</span><span class="token punctuation">;</span>
+array<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">;</span>
+array<span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token number">3</span><span class="token punctuation">;</span>
+array<span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">;</span>
+<span class="token comment">// Ужасно раздражает!</span>
+</code></pre>
+<p>Однако, начиная с C++11, появилась возможность инициализировать динамические массивы с помощью списков инициализаторов!</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> fixedArray<span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token punctuation">{</span> <span class="token number">9</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">1</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// инициализация фиксированного массива до стандарта C++11</span>
+<span class="token keyword">int</span><span class="token operator">*</span> array<span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">{</span> <span class="token number">9</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">1</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// инициализация динамического массива начиная со стандарта C++11</span>
+</code></pre>
+<p>Для обеспечения согласованности фиксированные массивы также можно инициализировать с помощью унифицированной инициализации:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> fixedArray<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">{</span> <span class="token number">9</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">1</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">char</span> fixedArray<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">{</span> <span class="token string">"Hello, world!"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Явное указание размера массива необязательно.</p>
+<h2 id="part2.3">Изменение размера массивов</h2>
+<p>Динамическое выделение массива позволяет задать его длину в момент выделения. Однако C++ не предоставляет встроенного способа изменения размера уже выделенного массива. Обойти это ограничение можно, динамически создав новый массив, скопировав в него элементы и удалив старый.</p>
+<h1 id="part3">3. Указатели на указатели и динамические многомерные массивы</h1>
+<h2 id="part3.1">Указатели на указатели</h2>
+<p>Обычный указатель на целое число объявляется с помощью одной звездочки:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span><span class="token operator">*</span> ptr<span class="token punctuation">;</span>
+</code></pre>
+<p>Указатель на указатель на целое число объявляется с помощью двух звездочек.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span><span class="token operator">*</span><span class="token operator">*</span> ptrptr<span class="token punctuation">;</span>
+</code></pre>
+<p>Указатель на указатель работает точно так же, как и обычный указатель — вы можете разыменовать его, чтобы получить значение, на которое он указывает. И поскольку это значение само является указателем, вы можете разыменовать его снова, чтобы получить доступ к базовому значению. Эти разыменования могут выполняться последовательно:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> value <span class="token punctuation">{</span> <span class="token number">5</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span><span class="token operator">*</span> ptr <span class="token punctuation">{</span> <span class="token operator">&amp;</span>value <span class="token punctuation">}</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token operator">*</span>ptr <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span><span class="token operator">*</span><span class="token operator">*</span> ptrptr <span class="token punctuation">{</span> <span class="token operator">&amp;</span>ptr <span class="token punctuation">}</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token operator">*</span><span class="token operator">*</span>ptrptr <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Программа выведет:</p>
+<pre class=" language-text"><code class="prism  language-text">5
+5
+</code></pre>
+<p>Указатель на указатель может быть установлен в значение null:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span><span class="token operator">*</span><span class="token operator">*</span> ptrptr <span class="token punctuation">{</span> <span class="token keyword">nullptr</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre>
+<h2 id="part3.2">Массивы указателей</h2>
+<p>Указатели на указатели имеют несколько применений. Наиболее распространенное применение — динамическое выделение памяти для массива указателей:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span><span class="token operator">*</span><span class="token operator">*</span> array <span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token operator">*</span><span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">]</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// выделить массив из 10 указателей на int</span>
+</code></pre>
+<p>Это работает точно так же, как стандартный динамически выделяемый массив, за исключением того, что элементы массива имеют тип «указатель на целое число», а не целое число.</p>
+<h2 id="part3.3">Двумерные динамически выделяемые массивы</h2>
+<p>Еще одно распространенное применение указателей на указатели — это упрощение работы с динамически выделяемыми многомерными массивами (см. <a href="https://iu5git.github.io/cpp/meta/lecture-07.html#part3">Лекцию 7</a> — Многомерные массивы в стиле C).</p>
+<p>В отличие от двумерного фиксированного массива, который можно легко объявить следующим образом:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> array<span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Динамическое выделение памяти для двумерного массива — задача несколько более сложная.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span><span class="token operator">*</span><span class="token operator">*</span> array <span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>     <span class="token comment">// не сработает!</span>
+</code></pre>
+<p>Но это не сработает.</p>
+<p>Здесь есть два возможных решения. Если крайний правый размер массива имеет тип constexpr, можно сделать так:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> x <span class="token punctuation">{</span> <span class="token number">10</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>   <span class="token comment">// неконстантное значение</span>
+<span class="token keyword">int</span> <span class="token punctuation">(</span><span class="token operator">*</span>array<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span> <span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">[</span>x<span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// размерность крайнего правого измерения должна являться константным выражением (constexpr)</span>
+</code></pre>
+<p>Круглые скобки необходимы для того, чтобы компилятор распознал <em>array</em> как указатель на массив из 5 элементов типа <code>int</code> (в данном случае это первая строка двумерного массива из 10 строк). Без круглых скобок компилятор интерпретирует объявление как <code>int* array[5]</code>, то есть как обычный массив из <code>5</code> указателей на <code>int</code>.</p>
+<p>К сожалению, это относительно простое решение не работает, если крайний правый размер массива не является константой времени компиляции.</p>
+<p>Другой вариант. Сначала выделяем массив указателей. Затем мы проходим по массиву указателей и выделяем динамический массив для каждого элемента массива. Динамический двумерный массив — это динамический одномерный массив динамических одномерных массивов!</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span><span class="token operator">*</span><span class="token operator">*</span> array <span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token operator">*</span><span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">]</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">//выделить массив из 10 указателей на int — это строки массива</span>
+<span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">int</span> count <span class="token punctuation">{</span> <span class="token number">0</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> count <span class="token operator">&lt;</span> <span class="token number">10</span><span class="token punctuation">;</span> <span class="token operator">++</span>count<span class="token punctuation">)</span>
+    array<span class="token punctuation">[</span>count<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token comment">// это столбцы массива</span>
+</code></pre>
+<p>После этого мы можем получить доступ к нашему массиву как обычно:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">array<span class="token punctuation">[</span><span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token number">3</span><span class="token punctuation">;</span> <span class="token comment">// это эквивалентно записи (array)[9][4] = 3;</span>
+</code></pre>
+<p>Благодаря этому методу, поскольку каждый столбец массива динамически выделяется независимо, можно создавать динамически выделяемые двумерные массивы, не имеющие прямоугольной формы. Например, можно создать массив в форме треугольника:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span><span class="token operator">*</span><span class="token operator">*</span> array <span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token operator">*</span><span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">]</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// выделить массив из 10 указателей на int — это строки массива</span>
+<span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">int</span> count <span class="token punctuation">{</span> <span class="token number">0</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> count <span class="token operator">&lt;</span> <span class="token number">10</span><span class="token punctuation">;</span> <span class="token operator">++</span>count<span class="token punctuation">)</span>
+    array<span class="token punctuation">[</span>count<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">[</span>count<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token comment">// это столбцы массива</span>
+</code></pre>
+<p>В приведенном выше примере обратите внимание, что array[0] — это массив длиной 1, array[1] — массив длиной 2 и т. д.</p>
+<p>Для освобождения динамически выделенного двумерного массива с помощью этого метода также требуется цикл:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">int</span> count <span class="token punctuation">{</span> <span class="token number">0</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> count <span class="token operator">&lt;</span> <span class="token number">10</span><span class="token punctuation">;</span> <span class="token operator">++</span>count<span class="token punctuation">)</span>
+    <span class="token keyword">delete</span><span class="token punctuation">[</span><span class="token punctuation">]</span> array<span class="token punctuation">[</span>count<span class="token punctuation">]</span><span class="token punctuation">;</span>
+<span class="token keyword">delete</span><span class="token punctuation">[</span><span class="token punctuation">]</span> array<span class="token punctuation">;</span> <span class="token comment">// • данная операция деаллокации выполняется последней</span>
+
+</code></pre>
+<p>Удаляется массив в обратном порядке по сравнению с порядком его создания (сначала элементы, затем сам массив). Если бы мы удалили массив до удаления его столбцов, нам пришлось бы обращаться к освобожденной памяти для удаления столбцов массива. А это привело бы к неопределенному поведению.</p>
+<p>Поскольку выделение и освобождение памяти в двумерных массивах — сложный и легко ошибочный процесс, зачастую проще «преобразовать» двумерный массив (размером x на y) в одномерный массив размером x * y:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token comment">// Вместо этого:</span>
+<span class="token keyword">int</span><span class="token operator">*</span><span class="token operator">*</span> array <span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token operator">*</span><span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">]</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">//  выделяем массив из 10 указателей на int — это строки</span>
+
+<span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">int</span> count <span class="token punctuation">{</span> <span class="token number">0</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> count <span class="token operator">&lt;</span> <span class="token number">10</span><span class="token punctuation">;</span> <span class="token operator">++</span>count<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    array<span class="token punctuation">[</span>count<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token comment">// это столбцы массива</span>
+<span class="token punctuation">}</span>
+<span class="token comment">// Используйте следующий код:</span>
+<span class="token keyword">int</span> <span class="token operator">*</span>array <span class="token punctuation">{</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">[</span><span class="token number">50</span><span class="token punctuation">]</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// двумерный массив 10x5, развёрнутый в одномерный</span>
+</code></pre>
+<p>Затем с помощью простых математических вычислений можно преобразовать индексы строки и столбца прямоугольного двумерного массива в единый индекс одномерного массива:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> <span class="token function">getSingleIndex</span><span class="token punctuation">(</span><span class="token keyword">int</span> row<span class="token punctuation">,</span> <span class="token keyword">int</span> col<span class="token punctuation">,</span> <span class="token keyword">int</span> numberOfColumnsInArray<span class="token punctuation">)</span><span class="token punctuation">{</span>
+     <span class="token keyword">return</span> <span class="token punctuation">(</span>row <span class="token operator">*</span> numberOfColumnsInArray<span class="token punctuation">)</span> <span class="token operator">+</span> col<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">// присвоить элементу array[9][4] значение 3 с использованием одномерного (развёрнутого) массива</span>
+array<span class="token punctuation">[</span><span class="token function">getSingleIndex</span><span class="token punctuation">(</span><span class="token number">9</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">)</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token number">3</span><span class="token punctuation">;</span>
+</code></pre>
+<h2 id="part3.4">Передача указателя по адресу</h2>
+<p>Подобно тому, как параметр-указатель используется для изменения значения переданного аргумента, в функцию можно передать указатель на указатель и с его помощью изменить значение того указателя, на который он ссылается.</p>
+<p>Однако если требуется, чтобы функция могла изменять адрес, хранящийся в переданном указателе, обычно предпочтительнее использовать ссылку на указатель.</p>
+<h2 id="part3.5">Указатель на указатель на указатель на…</h2>
+<p>Также можно объявить указатель на указатель на указатель:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span><span class="token operator">*</span><span class="token operator">*</span><span class="token operator">*</span> ptrx3<span class="token punctuation">;</span>
+</code></pre>
+<p>Это можно использовать для динамического выделения памяти в трехмерном массиве. Однако для этого потребуется цикл внутри цикла, и правильно реализовать это крайне сложно.</p>
+<p>Вы даже можете объявить указатель на указатель на указатель на указатель:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span><span class="token operator">*</span><span class="token operator">*</span><span class="token operator">*</span><span class="token operator">*</span> ptrx4<span class="token punctuation">;</span>
+</code></pre>
+<p>Или выше, если хотите.</p>
+<p>Однако в реальности они используются нечасто, поскольку необходимость в таком количестве уровней косвенной адресации возникает нечасто.</p>
+<h3 id="заключение-1">Заключение</h3>
+<p>Рекомендуется избегать использования указателей на указатели, если нет других вариантов, поскольку они сложны в использовании и потенциально опасны. Разыменовать нулевой или висячий указатель достаточно легко с обычными указателями — а с указателем на указатель это вдвойне легко, поскольку для доступа к базовому значению необходимо выполнить двойное разыменование!</p>
+<h1 id="part4">4. Указатели на void (неспецифицированные указатели)</h1>
+<p>Указатель типа <code>void</code>, также известный как универсальный указатель, — это особый тип указателя, который может указывать на объекты любого типа данных. Указатель типа <code>void</code> объявляется как обычный указатель, используя ключевое слово <code>void</code> в качестве типа указателя:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">void</span><span class="token operator">*</span> ptr <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Указатель типа <code>void</code> может указывать на объекты любого типа данных:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> nValue <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">float</span> fValue <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">double</span> dValue<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">void</span><span class="token operator">*</span> ptr <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+ptr <span class="token operator">=</span> <span class="token operator">&amp;</span>nValue<span class="token punctuation">;</span> <span class="token comment">// допустимо</span>
+ptr <span class="token operator">=</span> <span class="token operator">&amp;</span>fValue<span class="token punctuation">;</span> <span class="token comment">// допустимо</span>
+ptr <span class="token operator">=</span> <span class="token operator">&amp;</span>dValue<span class="token punctuation">;</span> <span class="token comment">// допустимо</span>
+</code></pre>
+<p>Однако, поскольку указатель типа <code>void</code> не знает, на какой тип объекта он указывает, разыменование указателя типа <code>void</code> является недопустимым. Перед разыменованием указатель на void необходимо явно привести к указателю на конкретный тип:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> value<span class="token punctuation">{</span> <span class="token number">5</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">void</span><span class="token operator">*</span> voidPtr<span class="token punctuation">{</span> <span class="token operator">&amp;</span>value <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token comment">// std::cout &lt;&lt; *voidPtr &lt;&lt; '\n'; // недопустимо: разыменование указателя на void</span>
+
+<span class="token keyword">int</span><span class="token operator">*</span> intPtr<span class="token punctuation">{</span> <span class="token keyword">static_cast</span><span class="token operator">&lt;</span><span class="token keyword">int</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token punctuation">(</span>voidPtr<span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// однако при приведении указателя на void к указателю на int...</span>
+
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token operator">*</span>intPtr <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// результат можно разыменовать -&gt; выводит: 5</span>
+</code></pre>
+<p>Очевидный вопрос: если указатель типа <code>void</code> не хранит информацию о типе целевого объекта, каким образом определять тип для приведения? Отслеживание этого типа целиком возлагается на программиста.</p>
+<p>Вот пример использования указателя типа void:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;cassert&gt;</span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">constexpr</span> <span class="token keyword">int</span> typeInt<span class="token punctuation">{</span> <span class="token number">1</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">constexpr</span> <span class="token keyword">int</span> typeDouble<span class="token punctuation">{</span> <span class="token number">2</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">constexpr</span> <span class="token keyword">int</span> typeCString<span class="token punctuation">{</span> <span class="token number">3</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">void</span> <span class="token function">printValue</span><span class="token punctuation">(</span><span class="token keyword">void</span><span class="token operator">*</span> ptr<span class="token punctuation">,</span> <span class="token keyword">int</span> type<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">switch</span> <span class="token punctuation">(</span>type<span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+    <span class="token keyword">case</span> typeInt<span class="token operator">:</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token operator">*</span><span class="token keyword">static_cast</span><span class="token operator">&lt;</span><span class="token keyword">int</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token punctuation">(</span>ptr<span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// приведение к int* и разыменование</span>
+        <span class="token keyword">break</span><span class="token punctuation">;</span>
+    <span class="token keyword">case</span> typeDouble<span class="token operator">:</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token operator">*</span><span class="token keyword">static_cast</span><span class="token operator">&lt;</span><span class="token keyword">double</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token punctuation">(</span>ptr<span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// приведение к double* и разыменование</span>
+        <span class="token keyword">break</span><span class="token punctuation">;</span>
+    <span class="token keyword">case</span> typeCString<span class="token operator">:</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token keyword">static_cast</span><span class="token operator">&lt;</span><span class="token keyword">char</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token punctuation">(</span>ptr<span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// приведение к char* (без разыменования)</span>
+        <span class="token comment">// std::cout интерпретирует char* как C-строку;</span>
+        <span class="token comment">// при разыменовании был бы выведен только первый символ строки</span>
+        <span class="token keyword">break</span><span class="token punctuation">;</span>
+    <span class="token keyword">default</span><span class="token operator">:</span>
+        std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"printValue(): передан недопустимый тип\n"</span><span class="token punctuation">;</span>
+        <span class="token function">assert</span><span class="token punctuation">(</span><span class="token boolean">false</span> <span class="token operator">&amp;&amp;</span> <span class="token string">"тип не найден"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">break</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> nValue<span class="token punctuation">{</span> <span class="token number">5</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">double</span> dValue<span class="token punctuation">{</span> <span class="token number">7.5</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">char</span> szValue<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">{</span> <span class="token string">"Mollie"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token function">printValue</span><span class="token punctuation">(</span><span class="token operator">&amp;</span>nValue<span class="token punctuation">,</span> typeInt<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token function">printValue</span><span class="token punctuation">(</span><span class="token operator">&amp;</span>dValue<span class="token punctuation">,</span> typeDouble<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token function">printValue</span><span class="token punctuation">(</span>szValue<span class="token punctuation">,</span> typeCString<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Программа выведет:</p>
+<pre class=" language-text"><code class="prism  language-text">5
+7.5
+Mollie
+</code></pre>
+<h2 id="part4.1">Дополнительные особенности указателей на <code>void</code></h2>
+<p>Указателю на <code>void</code> можно присвоить нулевое значение:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">void</span><span class="token operator">*</span> ptr<span class="token punctuation">{</span> <span class="token keyword">nullptr</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Поскольку указатель на <code>void</code> не знает тип объекта, на который ссылается, применение к нему оператора <code>delete</code> приводит к неопределённому поведению. При необходимости освободить такую память указатель следует предварительно привести к исходному типу с помощью <code>static_cast</code>.</p>
+<p>Арифметика указателей для <code>void*</code> недопустима. Для корректного инкремента или декремента указателю необходим размер объекта, на который он ссылается.</p>
+<p>Ссылок на <code>void</code> не существует: гипотетическая ссылка типа <code>void&amp;</code> не содержала бы информации о типе значения, к которому привязана.</p>
+<h3 id="заключение-2">Заключение</h3>
+<p>Указателей на <code>void</code> рекомендуется избегать без строгой необходимости, поскольку они фактически отключают проверку типов. Из-за этого легко допустить бессмысленную операцию без предупреждений со стороны компилятора. Например, следующий код успешно скомпилируется:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> nValue<span class="token punctuation">{</span> <span class="token number">5</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token function">printValue</span><span class="token punctuation">(</span><span class="token operator">&amp;</span>nValue<span class="token punctuation">,</span> typeCString<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Однако результат его выполнения непредсказуем.</p>
+<p>Хотя рассмотренная функция позволяет обрабатывать разные типы данных в одном месте, в C++ для этой цели существует более безопасный механизм — перегрузка функций, сохраняющая строгую проверку типов. Во многих других задачах, где ранее применялись указатели на <code>void</code>, предпочтительнее использовать шаблоны, также обеспечивающие контроль типов на этапе компиляции.</p>
+<p>В редких случаях применение <code>void*</code> всё же оправданно, однако предварительно следует убедиться в отсутствии более безопасного решения средствами языка.</p>
+</div>
+</body>
+
+</html>
