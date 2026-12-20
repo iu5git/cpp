@@ -9,7 +9,7 @@
 </head>
 
 <body class="stackedit">
-  <div class="stackedit__html"><h6 id="лекции-по-курсу-основы-программирования-мгту-им.-баумана-кафедра-иу5"><em>Лекции по курсу “Основы программирования” МГТУ им. Баумана кафедра ИУ5</em></h6>
+  <div class="stackedit__html"><h6 id="лекции-по-курсу-основы-программирования-мгту-им.-баумана-кафедра-иу5"><em>Лекции по курсу “Основы программирования” МГТУ им. Баумана, кафедра ИУ5</em></h6>
 <h1 id="лекция-11.-пользовательские-типы-данных">Лекция 11. Пользовательские типы данных</h1>
 <p><strong>Дисциплина:</strong> Основы программирования на C++<br>
 <strong>Продолжительность:</strong> 2 × 45 минут</p>
@@ -18,103 +18,123 @@
 </blockquote>
 <hr>
 <h1 id="план">План</h1>
-<h3 id="первая-часть">Первая часть</h3>
+<p>Продолжаем тему <em><strong>Составных типов данных</strong></em>, начатую в <a href="https://iu5git.github.io/cpp/meta/lecture-06.html">Лекции-06</a></p>
+<h3 id="первая-часть-45-минут">Первая часть (45 минут)</h3>
 <ol>
-<li><a href="#part1">Перечисления <code>enum</code></a></li>
-<li><a href="#part2">Перечисления без области видимости (<code>enum</code>)</a></li>
-<li><a href="#part3">Перечисления с ограниченной областью видимости (<code>enum class</code>)</a></li>
+<li><a href="#part1">Зачем нужны перечисления (<code>enum</code>)</a></li>
+<li><a href="#part2">Перечисления без области видимости (<code>enum</code>)</a>
+<ul>
+<li><a href="#part2.1"><code>enum</code> как отдельный тип</a></li>
+<li><a href="#part2.2">Целочисленные значения перечислителей</a></li>
+<li><a href="#part2.3">Инициализация по умолчанию и базовый тип</a></li>
+<li><a href="#part2.4">Преобразование целого числа в <code>enum</code></a></li>
+</ul>
+</li>
+<li><a href="#part3">Недостатки классических <code>enum</code> и безымянные перечисления</a>
+<ul>
+<li><a href="#part3.1">Проблема 1. Загрязнение области видимости</a></li>
+<li><a href="#part3.2">Проблема 2. Неявное приведение к целому числу</a></li>
+<li><a href="#part3.3">Безымянные (анонимные) перечисления</a></li>
+</ul>
+</li>
+<li><a href="#part4">Перечисления с ограниченной областью видимости (<code>enum class</code>)</a></li>
 </ol>
-<h3 id="вторая-часть">Вторая часть</h3>
-<ol start="4">
-<li><a href=""></a></li>
+<h3 id="вторая-часть-45-минут">Вторая часть (45 минут)</h3>
+<ol start="5">
+<li><a href="#struct">Структуры (<code>struct</code>)</a>
+<ul>
+<li><a href="#part5.1">Определение программно-определяемых типов</a></li>
+<li><a href="#part5.2">Доступ к членам структурных переменных</a></li>
+<li><a href="#struct-aggregate-initialization">Инициализация структур списком</a></li>
+<li><a href="#part5.4">Передача и возврат структур</a></li>
+<li><a href="#part5.5">Возвращаемые структуры</a></li>
+<li><a href="#part5.6">Структуры с определяемыми пользователем членами</a></li>
+<li><a href="#part5.7">Размер структуры и выравнивание структуры данных</a></li>
+<li><a href="#part5.8">Выбор членов при работе с ссылками</a></li>
+<li><a href="#part5.9">Выбор членов для указателей на структуры</a></li>
+</ul>
+</li>
 </ol>
 <hr>
-<h1 id="первая-часть-1">Первая часть</h1>
-<h2 id="part1">1. Перечисления <code>enum</code></h2>
-<p>В C++ содержится множество полезных базовых и составных типов данных. Но этих типов не всегда достаточно для тех задач, которые нам необходимо выполнить.</p>
-<p>Например, предположим, вы пишете программу, которой нужно отслеживать, красное, жёлтое или зелёное яблоко, или время суток. Если бы были доступны только базовые типы данных, как бы вы это сделали?</p>
-<p>Цвет можно хранить как целочисленное значение, используя неявное сопоставление ( 0 = ночь, 1 = утро, 2 = день, 3 = вечер):</p>
+<h1 id="первая-часть">Первая часть</h1>
+<h1 id="part1">1. Зачем нужны перечисления (<code>enum</code>)</h1>
+<p>Например, предположим, нужно отслеживать текущее время суток. Если бы были доступны только базовые типы данных, как бы вы это сделали?</p>
+<p>Время суток можно хранить как целочисленное значение, используя неявное сопоставление (<code>0</code> — ночь, <code>1</code> — утро, <code>2</code> — день, <code>3</code> — вечер):</p>
 <pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
     <span class="token keyword">int</span> timeDayNight<span class="token punctuation">{</span> <span class="token number">0</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
     <span class="token keyword">int</span> timeDayMorning<span class="token punctuation">{</span> <span class="token number">1</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
-    <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+    <span class="token comment">// ...</span>
     <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span>
 </code></pre>
-<p>Mожно избавиться от «магических чисел», используя символические константы:</p>
+<p>Можно избавиться от «магических чисел», используя символические константы:</p>
 <pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">constexpr</span> <span class="token keyword">int</span> night<span class="token punctuation">{</span> <span class="token number">0</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
 <span class="token keyword">constexpr</span> <span class="token keyword">int</span> morning<span class="token punctuation">{</span> <span class="token number">1</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
 <span class="token keyword">constexpr</span> <span class="token keyword">int</span> afternoon<span class="token punctuation">{</span> <span class="token number">2</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
 <span class="token keyword">constexpr</span> <span class="token keyword">int</span> evening<span class="token punctuation">{</span> <span class="token number">3</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
 
-<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-<span class="token punctuation">{</span>
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
     <span class="token keyword">int</span> timeDayNight<span class="token punctuation">{</span> night <span class="token punctuation">}</span><span class="token punctuation">;</span>
     <span class="token keyword">int</span> timeDayMorning<span class="token punctuation">{</span> morning <span class="token punctuation">}</span><span class="token punctuation">;</span>
-    <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+    <span class="token comment">// ...</span>
     <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span>
 </code></pre>
-<p>Mожно сделать эту программу немного понятнее, используя псевдоним типа:</p>
-<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">using</span> TimeDay <span class="token operator">=</span> <span class="token keyword">int</span><span class="token punctuation">;</span> <span class="token comment">// псевдоним типа с именем timeDay</span>
+<p>Можно сделать эту программу немного понятнее, используя псевдоним типа:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">using</span> TimeDay <span class="token operator">=</span> <span class="token keyword">int</span><span class="token punctuation">;</span> <span class="token comment">// псевдоним типа с именем TimeDay</span>
 
 <span class="token keyword">constexpr</span> TimeDay night<span class="token punctuation">{</span> <span class="token number">0</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
 <span class="token keyword">constexpr</span> TimeDay morning<span class="token punctuation">{</span> <span class="token number">1</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
 <span class="token keyword">constexpr</span> TimeDay afternoon<span class="token punctuation">{</span> <span class="token number">2</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
 <span class="token keyword">constexpr</span> TimeDay evening<span class="token punctuation">{</span> <span class="token number">3</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
 
-
 <span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
     TimeDay timeDayNight<span class="token punctuation">{</span> night <span class="token punctuation">}</span><span class="token punctuation">;</span>
     TimeDay timeDayMorning<span class="token punctuation">{</span> morning <span class="token punctuation">}</span><span class="token punctuation">;</span>
-    <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+    <span class="token comment">// ...</span>
     <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span>
 </code></pre>
-<p>Tеперь у типа есть уникальное имя <code>TimeDay</code> по которому можно найти набор соответствующих символических констант.</p>
-<p><code>TimeDay</code> является всего лишь псевдонимом для <code>int</code>, остается проблема, заключающаяся в том, что ничто не обеспечивает правильного использования этих символических констант времени суток.</p>
-<pre class=" language-cpp"><code class="prism  language-cpp">    TimeDay day<span class="token punctuation">{</span> <span class="token number">8</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// синтаксически корректно, семантически бессмысленно</span>
+<p>Теперь у типа есть понятное имя <code>TimeDay</code>, по которому легче ориентироваться в коде. Однако <code>TimeDay</code> является всего лишь псевдонимом для <code>int</code>, поэтому остаётся серьёзная проблема: ничто не мешает записать в такую переменную некорректное значение:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">TimeDay day<span class="token punctuation">{</span> <span class="token number">8</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// синтаксически корректно, но семантически бессмысленно</span>
 </code></pre>
-<p>Кроме того, при отладке любую из этих переменных в отладчике, отразится только целочисленное значение (например, 3), а не его символическое значение ( evening ), что может затруднить определение корректности нашей программы.</p>
-<p>Mожно сделать лучше.</p>
-<p>В качестве примера рассмотрим <code>bool</code> тип. У <code>bool</code> всего два определенных значения: <code>true</code> и <code>false</code>. Можно использовать <code>true</code> или <code>false</code> напрямую (как литералы), или же можем создать экземпляр <code>bool</code>-объекта, который будет содержать любое из этих значений. Кроме того, компилятор способен отличать <code>bool</code> от других типов. Это означает, что можно перегружать функции и настраивать их поведение при передаче <code>bool</code> значения.</p>
+<p>Кроме того, при проверке такой переменной в отладчике отобразится только целочисленное значение (например, <code>3</code>), а не его символическое имя (<code>evening</code>), что усложняет поиск ошибок.</p>
+<p>Можно сделать лучше.</p>
+<p>В качестве аналогии рассмотрим тип <code>bool</code>. У <code>bool</code> всего два определённых значения: <code>true</code> и <code>false</code>. Компилятор способен отличать <code>bool</code> от других типов — это позволяет проверять корректность присваивания и перегружать функции. Было бы удобно иметь возможность создавать собственные типы с ограниченным набором именованных значений. Именно для этого в языке существуют перечисления.</p>
 <blockquote>
-<p><em><strong>Перечисление</strong></em> (также называемое перечисляемым типом или enum ) — это составной тип данных , значения которого ограничены набором именованных символических констант (называемых перечислителями).</p>
+<p><em><strong>Перечисление</strong></em> (перечисляемый тип, <code>enum</code>) — это пользовательский тип данных, значения которого ограничены набором именованных символических констант (называемых <em><strong>перечислителями</strong></em>).</p>
 </blockquote>
-<p>В C++ поддерживаются два типа перечислений:</p>
+<p>В C++ поддерживаются два вида перечислений:</p>
 <ul>
-<li><em><strong>перечисления без области видимости</strong></em></li>
-<li><em><strong>перечисления с областью видимости</strong></em></li>
+<li><em><strong>перечисления без области видимости</strong></em> (<code>enum</code>)</li>
+<li><em><strong>перечисления с областью видимости</strong></em> (<code>enum class</code>)</li>
 </ul>
-<p>Поскольку перечисления являются программно-определяемыми типами, каждое перечисление должно быть полностью определено, прежде чем можно его использовать (предварительного объявления недостаточно).</p>
-<h2 id="part2">2. Перечисления без области видимости (<code>enum</code>)</h2>
-<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token comment">// Определите новое перечисление без области видимости с именем `TimeDay`</span>
-<span class="token keyword">enum</span> TimeDay<span class="token punctuation">{</span>
-    <span class="token comment">// элементы перечисления</span>
-    <span class="token comment">// Эти символические константы определяют все возможные значения, которые может принимать данный тип</span>
-    <span class="token comment">// Каждый элемент перечисления разделяется запятой, а не точкой с запятой</span>
+<p>Поскольку перечисления являются пользовательскими типами, каждое перечисление должно быть полностью определено до его использования (предварительного объявления недостаточно).</p>
+<hr>
+<h1 id="part2">2. Перечисления без области видимости (<code>enum</code>)</h1>
+<p>Определим перечисление без области видимости с именем <code>TimeDay</code>. <em>Элементы перечисления (перечислители)</em> — это символические константы, задающие все возможные значения данного типа. Они разделяются запятой, а само определение перечисления обязательно заканчивается точкой с запятой:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">enum</span> TimeDay<span class="token punctuation">{</span>
     night<span class="token punctuation">,</span>
     morning<span class="token punctuation">,</span>
     afternoon<span class="token punctuation">,</span>
-    evening<span class="token punctuation">,</span>  <span class="token comment">// Замыкающая запятая необязательна, но рекомендуется</span>
-<span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// Определение перечисления должно заканчиваться точкой с запятой</span>
+    evening<span class="token punctuation">,</span> <span class="token comment">// замыкающая запятая необязательна, но рекомендуется</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
 
 <span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
-
     TimeDay timeDayNight<span class="token punctuation">{</span> night <span class="token punctuation">}</span><span class="token punctuation">;</span>
     TimeDay timeDayMorning<span class="token punctuation">{</span> morning <span class="token punctuation">}</span><span class="token punctuation">;</span>
     TimeDay timeDayAfternoon<span class="token punctuation">{</span> afternoon <span class="token punctuation">}</span><span class="token punctuation">;</span>
     TimeDay timeDayEvening<span class="token punctuation">{</span> evening <span class="token punctuation">}</span><span class="token punctuation">;</span>
 
-    TimeDay day <span class="token punctuation">{</span> midday <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// error: midday не является элементом перечисления TimeDay</span>
-    TimeDay h <span class="token punctuation">{</span> <span class="token number">2</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>       <span class="token comment">// error: 2 не является элементом перечисления TimeDay</span>
+    TimeDay day<span class="token punctuation">{</span> midday <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// ошибка компиляции: midday не является элементом TimeDay</span>
+    TimeDay h<span class="token punctuation">{</span> <span class="token number">2</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>        <span class="token comment">// ошибка компиляции: 2 не является элементом TimeDay</span>
 
     <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span>
 </code></pre>
-<h3 id="enum-типы-—-это-различные-типы"><code>enum</code> типы — это различные типы</h3>
-<p>Каждый создаваемый перечисляемый тип считается отдельным типом, то есть компилятор может отличить его от других типов (в отличие от псевдонимов типов).</p>
-<p>Поскольку перечисляемые типы являются различными, перечислители, определенные как часть одного перечисляемого типа, не могут использоваться с объектами другого перечисляемого типа:</p>
+<p>Перечисляемые типы лучше всего использовать, когда у вас есть небольшой набор связанных констант, а объекту нужно хранить только одно из этих значений в конкретный момент времени (например: дни недели, стороны света, масти карт, состояния конечного автомата).</p>
+<h2 id="part2.1"><code>enum</code> как отдельный тип</h2>
+<p>Каждый создаваемый перечисляемый тип считается самостоятельным типом: компилятор отличает его от других типов (в отличие от псевдонимов <code>using</code> или <code>typedef</code>). Перечислители, определённые в одном перечислении, нельзя использовать с объектами другого перечисления:</p>
 <pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">enum</span> Pet<span class="token punctuation">{</span>
     cat<span class="token punctuation">,</span>
     dog<span class="token punctuation">,</span>
@@ -129,76 +149,117 @@
 <span class="token punctuation">}</span><span class="token punctuation">;</span>
 
 <span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
-    Pet myPet <span class="token punctuation">{</span> black <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// error компиляции: black не является элементом перечисления Pet</span>
-    Color shirt <span class="token punctuation">{</span> pig <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// error компиляции: не является элементом перечисления Color</span>
+    Pet myPet<span class="token punctuation">{</span> black <span class="token punctuation">}</span><span class="token punctuation">;</span>  <span class="token comment">// ошибка компиляции: black не относится к типу Pet</span>
+    Color shirt<span class="token punctuation">{</span> pig <span class="token punctuation">}</span><span class="token punctuation">;</span>  <span class="token comment">// ошибка компиляции: pig не относится к типу Color</span>
 
     <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span>
 </code></pre>
-<h3 id="применение-перечислений-на-практике">Применение перечислений на практике</h3>
-<p>Поскольку перечислители являются описательными, они полезны для улучшения документирования кода и его читаемости. Перечисляемые типы лучше всего использовать, когда у вас есть небольшой набор связанных констант, и объектам нужно хранить только одно из этих значений одновременно.</p>
-<p>К общепринятым обозначениям относятся дни недели, стороны света и масти в колоде карт:</p>
-<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">enum</span> DaysOfWeek<span class="token punctuation">{</span>
-    sunday<span class="token punctuation">,</span>
-    monday<span class="token punctuation">,</span>
-    tuesday<span class="token punctuation">,</span>
-    wednesday<span class="token punctuation">,</span>
-    thursday<span class="token punctuation">,</span>
-    friday<span class="token punctuation">,</span>
-    saturday<span class="token punctuation">,</span>
-<span class="token punctuation">}</span><span class="token punctuation">;</span>
-
-<span class="token keyword">enum</span> CardinalDirections<span class="token punctuation">{</span>
-    north<span class="token punctuation">,</span>
-    east<span class="token punctuation">,</span>
-    south<span class="token punctuation">,</span>
-    west<span class="token punctuation">,</span>
-<span class="token punctuation">}</span><span class="token punctuation">;</span>
-
-<span class="token keyword">enum</span> CardSuits<span class="token punctuation">{</span>
-    clubs<span class="token punctuation">,</span>
-    diamonds<span class="token punctuation">,</span>
-    hearts<span class="token punctuation">,</span>
-    spades<span class="token punctuation">,</span>
-<span class="token punctuation">}</span><span class="token punctuation">;</span>
-</code></pre>
-<h3 id="проблема-имён-в-enum-без-области-видимости">Проблема имён в <code>enum</code> без области видимости</h3>
-<p>Перечисления без области видимости называются так потому, что они помещают имена перечислителей в ту же область видимости, что и само определение перечисления (в отличие от создания новой области видимости, как это делает пространство имен).</p>
-<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">enum</span> Color<span class="token punctuation">{</span> <span class="token comment">// Это перечисление определено в global namespace</span>
-    red<span class="token punctuation">,</span> <span class="token comment">// поэтому red помещается в  global namespace</span>
-    green<span class="token punctuation">,</span>
-    blue<span class="token punctuation">,</span>
+<h2 id="part2.2">Целочисленные значения перечислителей</h2>
+<p>Внутри программы перечислители представлены целыми числами. При определении перечисления каждому элементу автоматически присваивается целочисленное значение в зависимости от его позиции в списке. По умолчанию первому перечислителю присваивается значение <code>0</code>, а каждому последующему — на единицу больше:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">enum</span> Color<span class="token punctuation">{</span>
+    black<span class="token punctuation">,</span>   <span class="token comment">// 0</span>
+    red<span class="token punctuation">,</span>     <span class="token comment">// 1</span>
+    blue<span class="token punctuation">,</span>    <span class="token comment">// 2</span>
+    green<span class="token punctuation">,</span>   <span class="token comment">// 3</span>
+    white<span class="token punctuation">,</span>   <span class="token comment">// 4</span>
 <span class="token punctuation">}</span><span class="token punctuation">;</span>
 
 <span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
-    Color apple <span class="token punctuation">{</span> red <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    Color shirt<span class="token punctuation">{</span> blue <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// переменная shirt хранит значение 2</span>
 
     <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span>
 </code></pre>
-<p>Перечисление <code>Color</code> определено в глобальной области видимости. Следовательно, все имена перечислений ( red, green, и blue) также попадают в глобальную область видимости. Это загрязняет глобальную область видимости и значительно повышает вероятность конфликтов имен.</p>
-<p>Одним из следствий этого является то, что имя перечислителя нельзя использовать в нескольких перечислениях в рамках одной и той же области видимости:</p>
+<p>При необходимости значения перечислителей можно задать явно. Они могут быть положительными, отрицательными и даже совпадать у разных элементов. Любому следующему элементу без явного значения присваивается число на единицу больше предыдущего:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">enum</span> Animal<span class="token punctuation">{</span>
+    cat <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">3</span><span class="token punctuation">,</span>    <span class="token comment">// -3 (значения могут быть отрицательными)</span>
+    dog<span class="token punctuation">,</span>         <span class="token comment">// -2</span>
+    pig<span class="token punctuation">,</span>         <span class="token comment">// -1</span>
+    horse <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span>   <span class="token comment">// 5</span>
+    giraffe <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> <span class="token comment">// 5 (допустимо совпадение значений)</span>
+    chicken<span class="token punctuation">,</span>     <span class="token comment">// 6</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre>
+<h2 id="part2.3">Инициализация по умолчанию и базовый тип</h2>
+<p>При инициализации нулём (<code>{}</code>) переменная перечисляемого типа получает значение <code>0</code>, даже если в самом перечислении нет элемента со значением <code>0</code>:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">enum</span> Animal<span class="token punctuation">{</span>
+    cat <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">3</span><span class="token punctuation">,</span>
+    dog<span class="token punctuation">,</span>
+    pig<span class="token punctuation">,</span>
+    <span class="token comment">// элемента со значением 0 в списке нет</span>
+    horse <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span>
+    chicken<span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    Animal a<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> a <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// выведет 0</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<blockquote>
+<p><strong>Хорошая практика:</strong> назначайте значению <code>0</code> тот перечислитель, который логичнее всего использовать как состояние по умолчанию (например, <code>none</code>, <code>unknown</code> или начальное состояние).</p>
+</blockquote>
+<p>Целочисленный тип, который компилятор использует для хранения значений перечисления, называется <em><strong>базовым типом</strong></em> (<em>underlying type</em>). По умолчанию компиляторы обычно выбирают <code>int</code>, но базовый тип можно указать явно после двоеточия (например, <code>enum Color : std::uint8_t</code>), чтобы сэкономить память.</p>
+<h2 id="part2.4">Преобразование целого числа в <code>enum</code></h2>
+<p>Компилятор неявно преобразует перечислитель в целое число (поэтому сработал <code>std::cout &lt;&lt; a</code> в примере выше), но <strong>не</strong> преобразует целое число обратно в <code>enum</code> автоматически:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">enum</span> Pet<span class="token punctuation">{</span>
+    cat<span class="token punctuation">,</span>   <span class="token comment">// 0</span>
+    dog<span class="token punctuation">,</span>   <span class="token comment">// 1</span>
+    pig<span class="token punctuation">,</span>   <span class="token comment">// 2</span>
+    whale<span class="token punctuation">,</span> <span class="token comment">// 3</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    Pet pet<span class="token punctuation">{</span> <span class="token number">2</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// ошибка компиляции: int не приводится неявно к Pet</span>
+    pet <span class="token operator">=</span> <span class="token number">3</span><span class="token punctuation">;</span>      <span class="token comment">// ошибка компиляции: int не приводится неявно к Pet</span>
+
+    <span class="token comment">// Явное приведение через static_cast разрешено:</span>
+    Pet validPet<span class="token punctuation">{</span> <span class="token keyword">static_cast</span><span class="token operator">&lt;</span>Pet<span class="token operator">&gt;</span><span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// validPet теперь pig</span>
+    validPet <span class="token operator">=</span> <span class="token keyword">static_cast</span><span class="token operator">&lt;</span>Pet<span class="token operator">&gt;</span><span class="token punctuation">(</span><span class="token number">3</span><span class="token punctuation">)</span><span class="token punctuation">;</span>      <span class="token comment">// validPet теперь whale</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Начиная со стандарта <strong>C++17</strong>, если у перечисления явно указан базовый тип, компилятор разрешает списковую инициализацию <code>{}</code> целочисленным значением без <code>static_cast</code>:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">enum</span> Pet <span class="token operator">:</span> <span class="token keyword">int</span> <span class="token punctuation">{</span>
+    cat<span class="token punctuation">,</span>
+    dog<span class="token punctuation">,</span>
+    pig<span class="token punctuation">,</span>
+    whale<span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    Pet pet1<span class="token punctuation">{</span> <span class="token number">2</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// OK в C++17 (при явно указанном базовом типе)</span>
+    Pet <span class="token function">pet2</span><span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">;</span>   <span class="token comment">// ошибка компиляции</span>
+    Pet pet3 <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">;</span>  <span class="token comment">// ошибка компиляции</span>
+    pet1 <span class="token operator">=</span> <span class="token number">3</span><span class="token punctuation">;</span>      <span class="token comment">// ошибка компиляции: присваивание по-прежнему запрещено</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<hr>
+<h1 id="part3">3. Недостатки классических <code>enum</code> и безымянные перечисления</h1>
+<p>Несмотря на удобство, у классических перечислений без области видимости есть два существенных недостатка.</p>
+<h2 id="part3.1">Проблема 1. Загрязнение области видимости</h2>
+<p>Перечисления без области видимости помещают имена всех своих перечислителей в ту же область видимости, где объявлено само перечисление. Если <code>enum</code> объявлен в глобальной области видимости, все его константы попадают туда же, что приводит к конфликтам имён:</p>
 <pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">enum</span> Color<span class="token punctuation">{</span>
     red<span class="token punctuation">,</span>
     green<span class="token punctuation">,</span>
-    blue<span class="token punctuation">,</span> <span class="token comment">// blue находится в global namespace</span>
+    blue<span class="token punctuation">,</span> <span class="token comment">// blue попадает в глобальную область видимости</span>
 <span class="token punctuation">}</span><span class="token punctuation">;</span>
 
 <span class="token keyword">enum</span> Feeling<span class="token punctuation">{</span>
     happy<span class="token punctuation">,</span>
     tired<span class="token punctuation">,</span>
-    blue<span class="token punctuation">,</span> <span class="token comment">// error: конфликт имен с объявленным выше blue</span>
+    blue<span class="token punctuation">,</span> <span class="token comment">// ошибка компиляции: повторное объявление имени blue</span>
 <span class="token punctuation">}</span><span class="token punctuation">;</span>
-
-<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
-    Color apple <span class="token punctuation">{</span> red <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">//</span>
-    Feeling me <span class="token punctuation">{</span> happy <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// I'm happy right now (even though my program doesn't compile)</span>
-
-    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
-<span class="token punctuation">}</span>
 </code></pre>
-<p>В приведенном выше примере оба не ограниченных областью видимости перечисления ( <code>Color</code> и <code>Feeling</code>) помещают перечисления с одинаковым именем <code>blue</code> в глобальную область видимости. Это приводит к конфликту имен и последующей ошибке компиляции.</p>
-<p>Удачный вариант — поместить перечисляемый тип внутрь чего-либо, что обеспечивает отдельную область видимости, например, пространства имен:</p>
+<p>Чтобы обойти эту проблему в старом коде, перечисления оборачивали в пространства имён (namespace):</p>
 <pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">namespace</span> Color<span class="token punctuation">{</span>
     <span class="token keyword">enum</span> Color<span class="token punctuation">{</span>
         red<span class="token punctuation">,</span>
@@ -218,187 +279,520 @@
 <span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
     Color<span class="token operator">::</span>Color paint<span class="token punctuation">{</span> Color<span class="token operator">::</span>blue <span class="token punctuation">}</span><span class="token punctuation">;</span>
     Feeling<span class="token operator">::</span>Feeling me<span class="token punctuation">{</span> Feeling<span class="token operator">::</span>blue <span class="token punctuation">}</span><span class="token punctuation">;</span>
-
     <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span>
 </code></pre>
-<p>Это означает, что теперь нам необходимо добавлять префикс к именам перечисления и перечислителя, указывающий на область действия.</p>
-<h3 id="преобразования-целочисленных-значений-перечислителей-без-области-действия">Преобразования целочисленных значений перечислителей без области действия</h3>
-<p>Перечислители являются символическими константами.</p>
-<p>При определении перечисления каждому перечислителю автоматически присваивается целочисленное значение в зависимости от его позиции в списке перечислителей. По умолчанию первому перечислителю присваивается целочисленное значение 0, а каждому последующему перечислителю присваивается значение на единицу больше:</p>
-<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">enum</span> Color<span class="token punctuation">{</span>
-    black<span class="token punctuation">,</span>   <span class="token comment">// 0</span>
-    red<span class="token punctuation">,</span>     <span class="token comment">// 1</span>
-    blue<span class="token punctuation">,</span>    <span class="token comment">// 2</span>
-    green<span class="token punctuation">,</span>   <span class="token comment">// 3</span>
-    white<span class="token punctuation">,</span>   <span class="token comment">// 4</span>
-    cyan<span class="token punctuation">,</span>    <span class="token comment">// 5</span>
-    yellow<span class="token punctuation">,</span>  <span class="token comment">// 6</span>
-    magenta<span class="token punctuation">,</span> <span class="token comment">// 7</span>
-<span class="token punctuation">}</span><span class="token punctuation">;</span>
-
-<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-<span class="token punctuation">{</span>
-    Color shirt<span class="token punctuation">{</span> blue <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// shirt на самом деле хранит целочисленное значение 2</span>
-
-    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
-<span class="token punctuation">}</span>
-</code></pre>
-<p>Можно явно задать значения перечислителей. Эти целочисленные значения могут быть положительными или отрицательными и могут иметь то же значение, что и другие перечислители. Любым неопределенным перечислителям присваивается значение на единицу больше, чем у предыдущего перечислителя.</p>
-<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">enum</span> Animal<span class="token punctuation">{</span>
-    cat <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">3</span><span class="token punctuation">,</span>    <span class="token comment">// значения могут быть отрицательными</span>
-    dog<span class="token punctuation">,</span>         <span class="token comment">// -2</span>
-    pig<span class="token punctuation">,</span>         <span class="token comment">// -1</span>
-    horse <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span>
-    giraffe <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> <span class="token comment">// имеет то же значение, что и horse</span>
-    chicken<span class="token punctuation">,</span>     <span class="token comment">// 6</span>
-<span class="token punctuation">}</span><span class="token punctuation">;</span>
-</code></pre>
-<h3 id="инициализация-значения-перечисления">Инициализация значения перечисления</h3>
-<p>Перечисление инициализируется значением 0, даже если нет соответствующего перечислителя с таким значением.</p>
+<h2 id="part3.2">Проблема 2. Неявное приведение к целому числу</h2>
+<p>Поскольку перечислители без области видимости неявно преобразуются в int, компилятор позволяет сравнивать между собой элементы совершенно разных перечислений:</p>
 <pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
 
-<span class="token keyword">enum</span> Animal<span class="token punctuation">{</span>
-    cat <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">3</span><span class="token punctuation">,</span>    <span class="token comment">// -3</span>
-    dog<span class="token punctuation">,</span>         <span class="token comment">// -2</span>
-    pig<span class="token punctuation">,</span>         <span class="token comment">// -1</span>
-    <span class="token comment">// в этом списке нет элемента перечисления со значением 0</span>
-    horse <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span>   <span class="token comment">// 5</span>
-    giraffe <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> <span class="token comment">// 5</span>
-    chicken<span class="token punctuation">,</span>     <span class="token comment">// 6</span>
+<span class="token keyword">enum</span> Color<span class="token punctuation">{</span>
+    red<span class="token punctuation">,</span>   <span class="token comment">// 0</span>
+    green<span class="token punctuation">,</span> <span class="token comment">// 1</span>
 <span class="token punctuation">}</span><span class="token punctuation">;</span>
 
-<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-<span class="token punctuation">{</span>
-    Animal a <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
-    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> a<span class="token punctuation">;</span> <span class="token comment">//  0</span>
-
-    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
-<span class="token punctuation">}</span>
-</code></pre>
-<p>По этой причине целесообразно выбрать в качестве перечислителя со значением 0 то значение, которое наилучшим образом соответствует значению по умолчанию для вашего перечисления.</p>
-<h3 id="размер-перечисления-и-его-базовый-тип-underlying-type">Размер перечисления и его базовый тип (underlying type)</h3>
-<p>Перечислители имеют значения целочисленного типа. Большинство компиляторов будут использовать <code>int</code> в качестве базового типа</p>
-<h3 id="преобразование-целого-числа-в-перечислитель-без-области-видимости">Преобразование целого числа в перечислитель без области видимости</h3>
-<p>Хотя компилятор неявно преобразует перечисление без области видимости в целое число, он не преобразует целое число в перечисление без области видимости. Следующий код приведет к ошибке компиляции:</p>
-<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">enum</span> Pet <span class="token punctuation">{</span>
-    cat<span class="token punctuation">,</span>        <span class="token comment">//0</span>
-    dog<span class="token punctuation">,</span>        <span class="token comment">//1</span>
-    pig<span class="token punctuation">,</span>        <span class="token comment">//2</span>
-    whale<span class="token punctuation">,</span>      <span class="token comment">//3</span>
+<span class="token keyword">enum</span> Fruit<span class="token punctuation">{</span>
+    banana<span class="token punctuation">,</span> <span class="token comment">// 0</span>
+    apple<span class="token punctuation">,</span>  <span class="token comment">// 1</span>
 <span class="token punctuation">}</span><span class="token punctuation">;</span>
 
 <span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
-    Pet pet <span class="token punctuation">{</span> <span class="token number">2</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// error компиляции: целочисленное значение 2 не будет неявно преобразовано в тип Pet</span>
-    pet <span class="token operator">=</span> <span class="token number">3</span><span class="token punctuation">;</span>       <span class="token comment">// error компиляции: целочисленное значение 3 не будет неявно преобразовано в тип Pet</span>
-
+    Color color<span class="token punctuation">{</span> red <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    Fruit fruit<span class="token punctuation">{</span> banana <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token comment">// Оба перечислителя неявно приводятся к int (0 == 0)</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>color <span class="token operator">==</span> fruit<span class="token punctuation">)</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Цвет и фрукт равны!\n"</span><span class="token punctuation">;</span> <span class="token comment">// выведется на экран, хотя это бессмыслица</span>
     <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span>
 </code></pre>
-<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">enum</span> Pet <span class="token punctuation">{</span>
-    cat<span class="token punctuation">,</span> <span class="token comment">// assigned 0</span>
-    dog<span class="token punctuation">,</span> <span class="token comment">// assigned 1</span>
-    pig<span class="token punctuation">,</span> <span class="token comment">// assigned 2</span>
-    whale<span class="token punctuation">,</span> <span class="token comment">// assigned 3</span>
+<p>Такое поведение ослабляет контроль типов и может привести к трудноуловимым логическим ошибкам.</p>
+<h2 id="part3.3">Безымянные (анонимные) перечисления</h2>
+<p>Иногда в коде можно встретить перечисления, у которых не указано имя типа:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">enum</span> <span class="token punctuation">{</span>
+    maxStudents <span class="token operator">=</span> <span class="token number">30</span><span class="token punctuation">,</span>
+    minPassScore <span class="token operator">=</span> <span class="token number">60</span><span class="token punctuation">,</span>
 <span class="token punctuation">}</span><span class="token punctuation">;</span>
-
-<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-<span class="token punctuation">{</span>
-    Pet pet <span class="token punctuation">{</span> <span class="token keyword">static_cast</span><span class="token operator">&lt;</span>Pet<span class="token operator">&gt;</span><span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
-    pet <span class="token operator">=</span> <span class="token keyword">static_cast</span><span class="token operator">&lt;</span>Pet<span class="token operator">&gt;</span><span class="token punctuation">(</span><span class="token number">3</span><span class="token punctuation">)</span><span class="token punctuation">;</span>       <span class="token comment">// our pig evolved into a whale!</span>
-
-    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
-<span class="token punctuation">}</span>
 </code></pre>
-<p>Можно безопасно преобразовывать в <code>static_cast</code> любое целочисленное значение, представленное перечислителем целевого перечисления. Поскольку <code>Pet</code> перечисление имеет перечислители со значениями 0, 1, 2, и 3, преобразование целочисленных значений 0, 1, 2 и 3 с помощью <code>static_cast&lt;Pet&gt;</code> является допустимым».</p>
-<p>Начиная с C++17, если у перечисления без области видимости явно указан базовый класс, компилятор позволит инициализировать такое перечисление целочисленным значением:</p>
-<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">enum</span> Pet<span class="token operator">:</span> <span class="token keyword">int</span> <span class="token punctuation">{</span>
-    cat<span class="token punctuation">,</span>
-    dog<span class="token punctuation">,</span>
-    pig<span class="token punctuation">,</span>
-    whale<span class="token punctuation">,</span>
-<span class="token punctuation">}</span><span class="token punctuation">;</span>
-
-<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-<span class="token punctuation">{</span>
-    Pet pet1 <span class="token punctuation">{</span> <span class="token number">2</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// ok: разрешено в C++17 при явном базовом типе"</span>
-    Pet <span class="token function">pet2</span> <span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">;</span>   <span class="token comment">// error компиляции:</span>
-    Pet pet3 <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">;</span>   <span class="token comment">// error компиляции:</span>
-
-    pet1 <span class="token operator">=</span> <span class="token number">3</span><span class="token punctuation">;</span>       <span class="token comment">// error компиляции:</span>
-    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
-<span class="token punctuation">}</span>
+<p>Поскольку у такого перечисления нет имени типа, создать переменную этого типа невозможно. Исторически в C и раннем C++ безымянные <code>enum</code> использовали как способ объявить группу целочисленных констант времени компиляции (например, для задания размера статического массива).<br>
+В современном C++ использовать безымянные <code>enum</code> для этой цели не рекомендуется — вместо них следует применять константы <code>constexpr</code>:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">constexpr</span> <span class="token keyword">int</span> maxStudents<span class="token punctuation">{</span> <span class="token number">30</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">constexpr</span> <span class="token keyword">int</span> minPassScore<span class="token punctuation">{</span> <span class="token number">60</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
 </code></pre>
-<h2 id="part3">3. Перечисления с ограниченной областью видимости (<code>enum class</code>)</h2>
-<h3 id="ограниченные-перечисления">Ограниченные перечисления</h3>
-<p>Перечисления с областью видимости работают аналогично перечислениям без области видимости, но имеют два основных отличия: они <strong>не преобразуются неявно в целые числа</strong>, и перечислители <strong>помещаются только в область видимости перечисления</strong> (а не в область видимости, где определено перечисление).</p>
-<p>Для создания перечисления с ограниченной областью видимости используются ключевые слова <code>enum class</code>. Остальная часть определения перечисления с ограниченной областью видимости аналогична определению перечисления без области видимости.</p>
+<h1 id="part4">4. Перечисления с ограниченной областью видимости (<code>enum class</code>)</h1>
+<p>Чтобы устранить оба недостатка классических перечислений, в стандарте C++11 появились перечисления с ограниченной областью видимости (<em>scoped enumerations</em>), которые объявляются с помощью ключевых слов <code>enum class</code> (или <code>enum struct</code>).</p>
+<p>Они имеют два ключевых отличия от обычных <code>enum</code>:</p>
+<ul>
+<li>Имена перечислителей находятся внутри области видимости самого перечисления. К ним можно обратиться только через оператор разрешения области видимости :: (например, Color::red). Загрязнения внешней области видимости не происходит, и оборачивать enum в namespace больше не нужно.</li>
+<li>Запрещено неявное преобразование в целые числа. Перечислители enum class являются строго типизированными.</li>
+</ul>
+<p><code>enum class</code> решает проблему бессмысленного сравнения:</p>
 <pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
 
-    <span class="token keyword">enum</span> <span class="token keyword">class</span> <span class="token class-name">Color</span><span class="token punctuation">{</span>
-        red<span class="token punctuation">,</span>
-        blue<span class="token punctuation">,</span>
-    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">enum</span> <span class="token keyword">class</span> <span class="token class-name">Color</span><span class="token punctuation">{</span>
+red<span class="token punctuation">,</span>
+blue<span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
 
-    <span class="token keyword">enum</span> <span class="token keyword">class</span> <span class="token class-name">Fruit</span><span class="token punctuation">{</span>
-        banana<span class="token punctuation">,</span>
-        apple<span class="token punctuation">,</span>
-    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">enum</span> <span class="token keyword">class</span> <span class="token class-name">Fruit</span><span class="token punctuation">{</span>
+    banana<span class="token punctuation">,</span>
+    apple<span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
 
 <span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
-    Color color <span class="token punctuation">{</span> Color<span class="token operator">::</span>red <span class="token punctuation">}</span><span class="token punctuation">;</span>
-    Fruit fruit <span class="token punctuation">{</span> Fruit<span class="token operator">::</span>banana <span class="token punctuation">}</span><span class="token punctuation">;</span>
-
-    <span class="token keyword">if</span> <span class="token punctuation">(</span>color <span class="token operator">==</span> fruit<span class="token punctuation">)</span> <span class="token comment">// error компиляции: типы строго изолированы друг от друга и не приводятся неявно к int</span>
-        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"color and fruit are equal\n"</span><span class="token punctuation">;</span>
-    <span class="token keyword">else</span>
-        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"color and fruit are not equal\n"</span><span class="token punctuation">;</span>
-
+    Color color<span class="token punctuation">{</span> Color<span class="token operator">::</span>red <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    Fruit fruit<span class="token punctuation">{</span> Fruit<span class="token operator">::</span>banana <span class="token punctuation">}</span><span class="token punctuation">;</span>
+        <span class="token comment">// if (color == fruit) // ошибка компиляции: нельзя сравнивать разные типы enum class</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>color <span class="token operator">==</span> Color<span class="token operator">::</span>red<span class="token punctuation">)</span> <span class="token comment">// OK: сравниваются значения одного типа Color</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Цвет красный\n"</span><span class="token punctuation">;</span>
     <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span>
 </code></pre>
-<p>В этой программе возникает ошибка компиляции поскольку перечисление с ограниченной областью видимости не преобразуется ни в какой тип, который можно сравнить с другим типом.</p>
-<p>Иногда возникает необходимость рассматривать перечислитель с областью видимости как целочисленное значение. В таких случаях можно явно преобразовать перечислитель с областью видимости в целое число, используя <code>static_cast</code>. В C++23 лучшим вариантом является использование метода <code>std::to_underlying()</code> (определенного в заголовочном файле <code>&lt;utility&gt;</code>), который преобразует перечислитель в значение базового типа перечисления.</p>
-<p>Это один из лучших способов использовать <code>enum class</code>.</p>
+<p>Если всё же необходимо получить числовое значение перечислителя (например, для вывода на экран или записи в файл), нужно выполнить явное приведение типа с помощью <code>static_cast</code>:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token keyword">static_cast</span><span class="token operator">&lt;</span><span class="token keyword">int</span><span class="token operator">&gt;</span><span class="token punctuation">(</span>color<span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// выведет 0</span>
+</code></pre>
+<p>В стандарте C++23 для этого появилась специальная функция <code>std::to_underlying()</code> из заголовочного файла <code>&lt;utility&gt;</code>, которая автоматически приводит перечислитель к его базовому типу без необходимости указывать этот тип вручную.</p>
+<p>На практике <code>enum class</code> чаще всего используют в паре с оператором ветвления <code>switch</code>:</p>
 <pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
 
 <span class="token keyword">enum</span> <span class="token keyword">class</span> <span class="token class-name">Direction</span><span class="token punctuation">{</span>
-    Up<span class="token punctuation">,</span>
-    Down<span class="token punctuation">,</span>
-    Left<span class="token punctuation">,</span>
-    Right
+    up<span class="token punctuation">,</span>
+    down<span class="token punctuation">,</span>
+    left<span class="token punctuation">,</span>
+    right<span class="token punctuation">,</span>
 <span class="token punctuation">}</span><span class="token punctuation">;</span>
 
 <span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
-    Direction direction<span class="token punctuation">{</span>Direction<span class="token operator">::</span>Left<span class="token punctuation">}</span><span class="token punctuation">;</span>
-
-    <span class="token keyword">switch</span> <span class="token punctuation">(</span>direction<span class="token punctuation">)</span>
-    <span class="token punctuation">{</span>
-        <span class="token keyword">case</span> Direction<span class="token operator">::</span>Up<span class="token operator">:</span>
-            std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"up"</span><span class="token punctuation">;</span>
+    Direction direction<span class="token punctuation">{</span> Direction<span class="token operator">::</span>left <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">switch</span> <span class="token punctuation">(</span>direction<span class="token punctuation">)</span><span class="token punctuation">{</span>
+        <span class="token keyword">case</span> Direction<span class="token operator">::</span>up<span class="token operator">:</span>
+            std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Вверх\n"</span><span class="token punctuation">;</span>
             <span class="token keyword">break</span><span class="token punctuation">;</span>
-
-        <span class="token keyword">case</span> Direction<span class="token operator">::</span>Down<span class="token operator">:</span>
-            std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"down"</span><span class="token punctuation">;</span>
+        <span class="token keyword">case</span> Direction<span class="token operator">::</span>down<span class="token operator">:</span>
+            std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Вниз\n"</span><span class="token punctuation">;</span>
             <span class="token keyword">break</span><span class="token punctuation">;</span>
-
-        <span class="token keyword">case</span> Direction<span class="token operator">::</span>Left<span class="token operator">:</span>
-            std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"left"</span><span class="token punctuation">;</span>
+        <span class="token keyword">case</span> Direction<span class="token operator">::</span>left<span class="token operator">:</span>
+            std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Влево\n"</span><span class="token punctuation">;</span>
             <span class="token keyword">break</span><span class="token punctuation">;</span>
-
-        <span class="token keyword">case</span> Direction<span class="token operator">::</span>Right<span class="token operator">:</span>
-            std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"right"</span><span class="token punctuation">;</span>
+        <span class="token keyword">case</span> Direction<span class="token operator">::</span>right<span class="token operator">:</span>
+            std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Вправо\n"</span><span class="token punctuation">;</span>
             <span class="token keyword">break</span><span class="token punctuation">;</span>
     <span class="token punctuation">}</span>
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<blockquote>
+<p>В современном C++ всегда отдавайте предпочтение <code>enum class</code> вместо обычного <code>enum</code>, за исключением редких случаев, когда вам осознанно нужно неявное преобразование перечислителей в целые числа (например, при использовании их в качестве индексов массива).</p>
+</blockquote>
+<h1 id="struct">5. Структуры <code>struct</code></h1>
+<h2 id="введение-в-структуры-члены-и-выбор-членов">Введение в структуры, члены и выбор членов</h2>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> x<span class="token punctuation">;</span> <span class="token comment">// объявление переменной фундаментального (базового/встроенного) типа int</span>
+<span class="token keyword">double</span> d<span class="token punctuation">;</span> <span class="token comment">// объявление переменной фундаментального типа double</span>
+</code></pre>
+<p>Это также справедливо для составных типов, являющихся простыми расширениями основных типов (включая функции, указатели, ссылки и массивы):</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">void</span> <span class="token function">fcn</span><span class="token punctuation">(</span><span class="token keyword">int</span><span class="token punctuation">)</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// объявление функции типа void(int)</span>
+<span class="token keyword">int</span><span class="token operator">*</span> ptr<span class="token punctuation">;</span> <span class="token comment">// объявление переменной составного типа - указатель на int</span>
+<span class="token keyword">int</span><span class="token operator">&amp;</span> ref <span class="token punctuation">{</span> x <span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// объявление переменной составного типа - ссылка на int (инициализированной значением x)</span>
+<span class="token keyword">int</span> arr<span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token comment">// объявление массива из 5 целых чисел типа int[5]</span>
+</code></pre>
+<p>Это работает, потому что язык C++ уже знает, что означают имена типов (и символы) и для этих типов — не нужно предоставлять или импортировать какие-либо определения.</p>
+<h3 id="что-такое-определяемые-пользователемопределяемые-программой-типы-данных">Что такое определяемые пользователем/определяемые программой типы данных?</h3>
+<p>Рассмотрим проблему хранения дроби, у которой числитель и знаменатель концептуально связаны между собой. Можно использовать два отдельных целых числа для независимого хранения числителя и знаменателя дроби.</p>
+<p>Например, математическая программа для умножения двух дробей. Можно использовать пару целых чисел (одно для числителя, другое для знаменателя),</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token comment">// первая дробь</span>
+    <span class="token keyword">int</span> num1 <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> den1 <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token comment">// вторая дробь</span>
+    <span class="token keyword">int</span> num2 <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> den2 <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+
+    <span class="token keyword">char</span> ignore <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>  <span class="token comment">// Пропускает символ '/' между числителем и знаменателем</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"введите дробь: "</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cin <span class="token operator">&gt;&gt;</span> num1 <span class="token operator">&gt;&gt;</span> ignore <span class="token operator">&gt;&gt;</span> den1<span class="token punctuation">;</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"введите дробь: "</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cin <span class="token operator">&gt;&gt;</span> num2 <span class="token operator">&gt;&gt;</span> ignore <span class="token operator">&gt;&gt;</span> den2<span class="token punctuation">;</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"умножение двух дробей: "</span>
+        <span class="token operator">&lt;&lt;</span> num1 <span class="token operator">*</span> num2 <span class="token operator">&lt;&lt;</span> <span class="token string">'/'</span> <span class="token operator">&lt;&lt;</span> den1 <span class="token operator">*</span> den2 <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
 
     <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span>
 </code></pre>
-<hr>
-<p>перерыв</p>
-<hr>
-<h1 id="вторая-часть-1">Вторая часть</h1>
-<hr>
+<p>Результат выполнения этой программы:</p>
+<pre class=" language-text"><code class="prism  language-text">введите дробь: 1/2
+введите дробь: 3/4
+умножение двух дробей: 3/8:
+</code></pre>
+<p>Хотя эта программа работает, она ставит несколько задач, которые необходимо улучшить.</p>
+<ul>
+<li>Во-первых, каждая пара целых чисел связана лишь косвенно — вне комментариев и контекста их использования в коде мало что указывает на взаимосвязь между парами числитель-знаменатель.</li>
+<li>Во-вторых, следуя принципу <strong>DRY</strong> (<em>Don’t Repeat Yourself</em> — не повторяйтесь), следует создать функцию для обработки ввода пользователем дроби (а также обработки ошибок). Однако функции могут возвращать только одно значение, поэтому как нам вернуть числитель и знаменатель вызывающей стороне?</li>
+</ul>
+<p>Очевидно, что фундаментальные типы позволят продвинуться лишь до определенного предела.</p>
+<h2 id="составные-типы-данных---структуры">Составные типы данных - структуры</h2>
+<p>Cоставные типы данных (иногда также называемые композитными типами данных ) — это типы, которые определяются на основе других существующих типов данных. Составные типы данных обладают дополнительными свойствами и поведением, которые делают их полезными для решения определенных типов задач.</p>
+<blockquote>
+<p><em>Каждый тип данных может быть либо базовым типом, либо составным типом. Стандарт языка C++ явно определяет, к какой категории относится каждый тип.</em></p>
+</blockquote>
+<p>C++ позволяет создавать совершенно новые, пользовательские типы, которые можно использовать программах. Такие типы называются <strong>пользовательскими/программные</strong> типами.</p>
+<p>В C++ существуют две различные категории составных типов, которые можно использовать для создания определяемых программой типов:</p>
+<ul>
+<li><em><strong>Перечисляемые типы</strong></em> (включая перечисления без области видимости и с областью видимости)</li>
+<li><em><strong>Типы классов</strong></em> (включая структуры, классы и объединения).</li>
+</ul>
+<h2 id="part5.1">Определение программно-определяемых типов</h2>
+<p><em>Программно-определяемые</em> типы должны быть определены и иметь имя, прежде чем их можно будет использовать. Определение программно-определяемого типа называется определением типа.</p>
+<blockquote>
+<p><em>Для использования программно-определяемого типа необходимо иметь имя и определение.</em></p>
+</blockquote>
+<p>Функции не считаются определяемыми пользователем типами (хотя для их использования требуется имя и определение), поскольку имя и определение присваиваются самой функции, а не её типу.</p>
+<p>Пример, демонстрирующий определение пользовательского типа <code>Fraction</code> и создание экземпляра объекта с использованием этого типа:</p>
+<p>Определяем пользовательский тип с именем <code>Fraction</code>, чтобы компилятор понимал, что такое <code>Fraction</code></p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">struct</span> Fraction<span class="token punctuation">{</span>        <span class="token comment">// Это только определяет, как выглядит тип Fraction, но не создаёт его экземпляр</span>
+    <span class="token keyword">int</span> numerator <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> denominator <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    Fraction fFirst <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// создаётся экземпляр объекта Fraction с именем fFirst</span>
+    Fraction fSecond <span class="token punctuation">{</span><span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">}</span><span class="token punctuation">;</span> <span class="token comment">// создаётся и инициализируется экземпляр объекта Fraction с именем fSecond</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p><code>struct</code> - ключевое слово для определения нового программно-определяемого типа с именем <code>Fraction</code> (определено в глобальной области видимости, поэтому его можно использовать в любом месте остального файла). Это определение не выделяет память — просто сообщает компилятору, как выглядит тип <code>Fraction</code>, чтобы позже создавать объекты этого <code>Fraction</code> типа. Затем, внутри функции <code>main()</code>, создаётся экземпляр (и инициализируется) переменной типа <code>Fraction</code> с именем <code>fSecond</code>.</p>
+<p>Определения типов, заданные программой, должны заканчиваться точкой с запятой. Отсутствие точки с запятой в конце определения типа — вызовёт ошибку, которую трудно отладить, поскольку компилятор может выдать ошибку на строке после определения типа. Переменные, являющиеся частью структуры, называются <em><strong>членами данных</strong></em> (или <em><strong>переменными-членами</strong></em> ).</p>
+<h2 id="part5.2">Доступ к членам структурных переменных</h2>
+<p>В приведенном выше примере имена <code>fFirst</code> и <code>fSecond</code> относятся ко всему объекту структуры (который содержит переменные-члены). Для доступа к конкретной переменной-члену используют <em><strong>оператор выбора члена</strong></em> ( <code>operator.</code>) между именем переменной структуры и именем члена.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">fFirst<span class="token punctuation">.</span>numerator <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">;</span>
+fFirst<span class="token punctuation">.</span>denominator <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Переменные-члены структур работают так же, как и обычные переменные, поэтому над ними можно выполнять обычные операции, включая присваивание, арифметические операции, сравнение и т. д.</p>
+<p>Одно из главных преимуществ структур заключается в том, что для каждой переменной структуры нужно создать только одно новое имя (имена членов фиксированы и являются частью определения типа структуры). В следующем примере мы создаём два <code>Employee</code> объекта: <code>joe</code> и <code>frank</code>.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">struct</span> Employee<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> id <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> age <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">double</span> wage <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    Employee joe <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    joe<span class="token punctuation">.</span>id <span class="token operator">=</span> <span class="token number">14</span><span class="token punctuation">;</span>
+    joe<span class="token punctuation">.</span>age <span class="token operator">=</span> <span class="token number">32</span><span class="token punctuation">;</span>
+    joe<span class="token punctuation">.</span>wage <span class="token operator">=</span> <span class="token number">60000.0</span><span class="token punctuation">;</span>
+
+    Employee frank <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    frank<span class="token punctuation">.</span>id <span class="token operator">=</span> <span class="token number">15</span><span class="token punctuation">;</span>
+    frank<span class="token punctuation">.</span>age <span class="token operator">=</span> <span class="token number">28</span><span class="token punctuation">;</span>
+    frank<span class="token punctuation">.</span>wage <span class="token operator">=</span> <span class="token number">45000.0</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">int</span> totalAge <span class="token punctuation">{</span> joe<span class="token punctuation">.</span>age <span class="token operator">+</span> frank<span class="token punctuation">.</span>age <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Joe и Frank прожили в сумме "</span> <span class="token operator">&lt;&lt;</span> totalAge <span class="token operator">&lt;&lt;</span> <span class="token string">" лет\n"</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>joe<span class="token punctuation">.</span>wage <span class="token operator">&gt;</span> frank<span class="token punctuation">.</span>wage<span class="token punctuation">)</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Joe зарабатывает больше, чем Frank\n"</span><span class="token punctuation">;</span>
+    <span class="token keyword">else</span> <span class="token keyword">if</span> <span class="token punctuation">(</span>joe<span class="token punctuation">.</span>wage <span class="token operator">&lt;</span> frank<span class="token punctuation">.</span>wage<span class="token punctuation">)</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Joe зарабатывает меньше, чем Frank\n"</span><span class="token punctuation">;</span>
+    <span class="token keyword">else</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Joe и Frank зарабатывают одинаково\n"</span><span class="token punctuation">;</span>
+
+    <span class="token comment">// Фрэнк получил повышение</span>
+    frank<span class="token punctuation">.</span>wage <span class="token operator">+</span><span class="token operator">=</span> <span class="token number">5000.0</span><span class="token punctuation">;</span>
+
+    <span class="token comment">// Сегодня у Джо день рождения</span>
+    <span class="token operator">++</span>joe<span class="token punctuation">.</span>age<span class="token punctuation">;</span> <span class="token comment">// увеличение возраста Joe на 1</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Использование <code>struct</code> обеспечивает значительно более высокую степень структурированности кода по сравнению с использованием набора разрозненных переменных. Кроме того, идентичность имён членов для всех объектов данного типа гарантирует единообразие интерфейса при работе с несколькими экземплярами одной структуры.</p>
+<h2 id="struct-aggregate-initialization">Инициализация структур списком (<em>Struct aggregate initialization</em>)</h2>
+<p>Подобно обычным переменным, члены данных по умолчанию не инициализируются.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">struct</span> Employee<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> id<span class="token punctuation">;</span>
+    <span class="token keyword">int</span> age<span class="token punctuation">;</span>
+    <span class="token keyword">double</span> wage<span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    Employee joe<span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> joe<span class="token punctuation">.</span>id <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Поскольку мы не предоставили никаких инициализаторов, при создании экземпляра <code>joe</code>, <code>joe.id</code>, <code>joe.age</code> и <code>joe.wage</code> будут неинициализированы. При попытке распечатать значение <code>joe.id</code> - неопределенное поведение(<em>UB</em>).</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">struct</span> Employee<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> id <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> age <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">double</span> wage <span class="token punctuation">{</span> <span class="token number">76000.0</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">double</span> whatever<span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    Employee joe <span class="token punctuation">{</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">28</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p><code>joe.id</code> будет инициализирован значением <code>2</code>, а <code>joe.age</code> будет инициализирован значением <code>28</code>. Поскольку <code>joe.wage</code> не был задан явный инициализатор, но <code>joe.wage</code> имеет инициализатор члена по умолчанию, <code>joe.wage</code> будет инициализирован значением <code>76000.0</code>. И у члена <code>joe.whatever</code> не был задан явный инициализатор, <code>joe.whatever</code> будет инициализирован значением <code>0.0</code>.</p>
+<ul>
+<li>
+<p><em>Если агрегат определен с использованием списка инициализации:</em></p>
+<ul>
+<li>Если существует явное значение инициализации, используется именно это явное значение.</li>
+<li>Если инициализатор отсутствует, но существует инициализатор члена по умолчанию, используется инициализатор по умолчанию.</li>
+<li>Если инициализатор отсутствует и нет инициализатора для члена по умолчанию, выполняется инициализация значения.</li>
+</ul>
+</li>
+<li>
+<p><em>Если агрегат определен без списка инициализации:</em></p>
+<ul>
+<li>Если существует инициализатор члена по умолчанию, используется значение по умолчанию.</li>
+<li>Если инициализатор по умолчанию отсутствует, член остается неинициализированным.</li>
+</ul>
+</li>
+</ul>
+<p>Инициализация членов всегда происходит в порядке их объявления.</p>
+<blockquote>
+<p><em><strong>Для агрегатных типов (структур) предпочтительнее инициализация значений (с пустыми фигурными скобками) по сравнению с инициализацией по умолчанию (без фигурных скобок).</strong></em></p>
+</blockquote>
+<h2 id="part5.4">Передача и возврат структур</h2>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">void</span> <span class="token function">printEmployee</span><span class="token punctuation">(</span><span class="token keyword">int</span> id<span class="token punctuation">,</span> <span class="token keyword">int</span> age<span class="token punctuation">,</span> <span class="token keyword">double</span> wage<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"ID:   "</span> <span class="token operator">&lt;&lt;</span> id <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Age:  "</span> <span class="token operator">&lt;&lt;</span> age <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Wage: "</span> <span class="token operator">&lt;&lt;</span> wage <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">int</span> id <span class="token punctuation">{</span> <span class="token number">1</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> age <span class="token punctuation">{</span> <span class="token number">24</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">double</span> wage <span class="token punctuation">{</span> <span class="token number">52400.0</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token function">printEmployee</span><span class="token punctuation">(</span>id<span class="token punctuation">,</span> age<span class="token punctuation">,</span> wage<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Передача трех отдельных переменных не так уж плоха, но представьте функцию, в которой нам нужно передать 10 или 12 таких переменных. Передача каждой переменной по отдельности займет много времени и будет чревата ошибками.</p>
+<p>Передача структур (по ссылке)</p>
+<p>Большое преимущество использования структур по сравнению с отдельными переменными заключается в том, что мы можем передать всю структуру целиком функции, которой необходимо работать с ее членами. Структуры обычно передаются по ссылке (как правило, по константной ссылке), чтобы избежать создания копий.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">struct</span> Employee<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> id <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> age <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">double</span> wage <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">void</span> <span class="token function">printEmployee</span><span class="token punctuation">(</span><span class="token keyword">const</span> Employee<span class="token operator">&amp;</span> employee<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"ID:   "</span> <span class="token operator">&lt;&lt;</span> employee<span class="token punctuation">.</span>id <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Age:  "</span> <span class="token operator">&lt;&lt;</span> employee<span class="token punctuation">.</span>age <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Wage: "</span> <span class="token operator">&lt;&lt;</span> employee<span class="token punctuation">.</span>wage <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    Employee joe <span class="token punctuation">{</span> <span class="token number">14</span><span class="token punctuation">,</span> <span class="token number">32</span><span class="token punctuation">,</span> <span class="token number">24.15</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    Employee frank <span class="token punctuation">{</span> <span class="token number">15</span><span class="token punctuation">,</span> <span class="token number">28</span><span class="token punctuation">,</span> <span class="token number">18.27</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token function">printEmployee</span><span class="token punctuation">(</span>joe<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    <span class="token function">printEmployee</span><span class="token punctuation">(</span>frank<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<h2 id="part5.5">Возвращаемые структуры</h2>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">struct</span> Point3d<span class="token punctuation">{</span>
+    <span class="token keyword">double</span> x <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">double</span> y <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">double</span> z <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+Point3d <span class="token function">getZeroPoint</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    Point3d temp <span class="token punctuation">{</span> <span class="token number">0.0</span><span class="token punctuation">,</span> <span class="token number">0.0</span><span class="token punctuation">,</span> <span class="token number">0.0</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> temp<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    Point3d zero<span class="token punctuation">{</span> <span class="token function">getZeroPoint</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>zero<span class="token punctuation">.</span>x <span class="token operator">==</span> <span class="token number">0.0</span> <span class="token operator">&amp;&amp;</span> zero<span class="token punctuation">.</span>y <span class="token operator">==</span> <span class="token number">0.0</span> <span class="token operator">&amp;&amp;</span> zero<span class="token punctuation">.</span>z <span class="token operator">==</span> <span class="token number">0.0</span><span class="token punctuation">)</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Нулевая точка\n"</span><span class="token punctuation">;</span>
+    <span class="token keyword">else</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Не нулевая точка\n"</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Структуры, определенные внутри функций, обычно возвращаются по значению, чтобы избежать возврата висячей ссылки.</p>
+<p>В приведенной функции getZeroPoint() создаётся новый именованный объект <code>temp</code> только для того, чтобы иметь возможность его вернуть:</p>
+<p>Мы можем немного улучшить функцию, возвращая вместо этого временный (безымянный/анонимный) объект:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">Point3d <span class="token function">getZeroPoint</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">return</span> Point3d <span class="token punctuation">{</span> <span class="token number">0.0</span><span class="token punctuation">,</span> <span class="token number">0.0</span><span class="token punctuation">,</span> <span class="token number">0.0</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<h2 id="part5.6">Структуры с определяемыми пользователем членами</h2>
+<p>В C++ структуры (и классы) могут содержать члены, являющиеся другими типами, определенными пользователем. Это можно сделать двумя способами.</p>
+<ul>
+<li>можно определить один программно-определяемый тип (в глобальной области видимости), а затем использовать его в качестве члена другого программно-определяемого типа:</li>
+</ul>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">struct</span> Employee<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> id <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> age <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">double</span> wage <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">struct</span> Company<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> numberOfEmployees <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    Employee CEO <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    Company myCompany<span class="token punctuation">{</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">32</span><span class="token punctuation">,</span> <span class="token number">55000.0</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> myCompany<span class="token punctuation">.</span>CEO<span class="token punctuation">.</span>wage <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Сначала определяется структура <code>Employee</code>, а затем её используют в качестве члена другой структуры <code>Company</code>. При инициализации структуры <code>Company</code> также инициализируется структура <code>Employee</code>, используя вложенный список инициализации.</p>
+<ul>
+<li>типы также могут быть вложены друг в друга, поэтому, если сотрудник существовал только как часть компании, тип <code>Employee</code> мог быть вложен в структуру <code>Company</code>:</li>
+</ul>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">struct</span> Company<span class="token punctuation">{</span>
+    <span class="token keyword">struct</span> Employee<span class="token punctuation">{</span>    <span class="token comment">// доступ через Company::Employee</span>
+        <span class="token keyword">int</span> id<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+        <span class="token keyword">int</span> age<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+        <span class="token keyword">double</span> wage<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">int</span> numberOfEmployees<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    Employee CEO<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>  <span class="token comment">// Employee — структура, вложенная в структуру Company</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    Company myCompany<span class="token punctuation">{</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">32</span><span class="token punctuation">,</span> <span class="token number">55000.0</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> myCompany<span class="token punctuation">.</span>CEO<span class="token punctuation">.</span>wage <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Это чаще всего делается с классами.</p>
+<h2 id="part5.7">Размер структуры и выравнивание структуры данных</h2>
+<p>Как правило, размер структуры равен сумме размеров всех её членов, но это не всегда так!</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">struct</span> Foo<span class="token punctuation">{</span>
+    <span class="token keyword">short</span> a <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> b <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">double</span> c <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"The size of short is "</span> <span class="token operator">&lt;&lt;</span> <span class="token keyword">sizeof</span><span class="token punctuation">(</span><span class="token keyword">short</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">" bytes\n"</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"The size of int is "</span> <span class="token operator">&lt;&lt;</span> <span class="token keyword">sizeof</span><span class="token punctuation">(</span><span class="token keyword">int</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">" bytes\n"</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"The size of double is "</span> <span class="token operator">&lt;&lt;</span> <span class="token keyword">sizeof</span><span class="token punctuation">(</span><span class="token keyword">double</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">" bytes\n"</span><span class="token punctuation">;</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"The size of Foo is "</span> <span class="token operator">&lt;&lt;</span> <span class="token keyword">sizeof</span><span class="token punctuation">(</span>Foo<span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">" bytes\n"</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>На компьютере выведено следующее (<em>зависит от архитектуры компьютера!</em>):</p>
+<pre class=" language-text"><code class="prism  language-text">The size of short is 2 bytes
+The size of int is 4 bytes
+The size of double is 8 bytes
+The size of Foo is 16 bytes
+</code></pre>
+<p>Таким образом, гарантируется лишь то, что размер структуры составляет не менее суммы размеров всех её нестатических членов данных, однако фактический объём выделяемой памяти может превышать это значение. В целях оптимизации доступа к памяти и соответствия требованиям аппаратного выравнивания данных (<em>data alignment</em>) компилятор вставляет неиспользуемые байты между полями структуры — этот механизм называется заполнением (<em>padding</em>).<br>
+В рассмотренной выше структуре <code>Foo</code> компилятор неявно добавляет 2 байта заполнения после члена <code>a</code> для выравнивания последующего члена <code>b</code> по границе, кратной 4 байтам. Вследствие этого общий размер структуры увеличивается с 14 до 16 байт.</p>
+<blockquote>
+<p><em>Порядок объявления членов структуры напрямую влияет на её итоговый размер из-за требований выравнивания памяти. Чтобы минимизировать количество выравнивающих байтов (padding) и избежать лишнего расхода памяти, рекомендуется объявлять поля структуры в порядке убывания их размера (от самых крупных типов к самым мелким).</em></p>
+</blockquote>
+<h2 id="part5.8">Выбор членов при работе с ссылками</h2>
+<p>Поскольку ссылки на объект действуют так же, как и сам объект, мы также можем использовать оператор выбора члена (.) для выбора члена из ссылки на структуру:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">struct</span> Employee<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> id<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> age<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">double</span> wage<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">void</span> <span class="token function">printEmployee</span><span class="token punctuation">(</span><span class="token keyword">const</span> Employee<span class="token operator">&amp;</span> e<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Id: "</span> <span class="token operator">&lt;&lt;</span> e<span class="token punctuation">.</span>id <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Age: "</span> <span class="token operator">&lt;&lt;</span> e<span class="token punctuation">.</span>age <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Wage: "</span> <span class="token operator">&lt;&lt;</span> e<span class="token punctuation">.</span>wage <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    Employee joe<span class="token punctuation">{</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">34</span><span class="token punctuation">,</span> <span class="token number">65000.0</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    Employee<span class="token operator">&amp;</span> ref<span class="token punctuation">{</span> joe <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token operator">++</span>ref<span class="token punctuation">.</span>age<span class="token punctuation">;</span>
+
+    joe<span class="token punctuation">.</span>wage <span class="token operator">=</span> <span class="token number">68000.0</span><span class="token punctuation">;</span>
+
+    <span class="token function">printEmployee</span><span class="token punctuation">(</span>joe<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<h2 id="part5.9">Выбор членов для указателей на структуры</h2>
+<p>Однако оператор выбора члена  (.) нельзя использовать непосредственно на указателе на структуру:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">struct</span> Employee<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> id<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> age<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">double</span> wage<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    Employee joe<span class="token punctuation">{</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">34</span><span class="token punctuation">,</span> <span class="token number">65000.0</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token operator">++</span>joe<span class="token punctuation">.</span>age<span class="token punctuation">;</span>
+    joe<span class="token punctuation">.</span>wage <span class="token operator">=</span> <span class="token number">68000.0</span><span class="token punctuation">;</span>
+
+    Employee<span class="token operator">*</span> ptr<span class="token punctuation">{</span> <span class="token operator">&amp;</span>joe <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> ptr<span class="token punctuation">.</span>id <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// Ошибка компиляции: нельзя использовать оператор . с указателями</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>С помощью обычных переменных или ссылок мы можем напрямую обращаться к объектам. Однако, поскольку указатели хранят адреса, нам сначала нужно разыменовать указатель, чтобы получить доступ к объекту, прежде чем мы сможем что-либо с ним сделать. Таким образом, один из способов доступа к члену структуры через указатель выглядит следующим образом:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">    Employee<span class="token operator">*</span> ptr<span class="token punctuation">{</span> <span class="token operator">&amp;</span>joe <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token punctuation">(</span><span class="token operator">*</span>ptr<span class="token punctuation">)</span><span class="token punctuation">.</span>id <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Однако это выглядит несколько некрасиво, особенно потому, что нам нужно заключить операцию разыменования в скобки, чтобы она имела приоритет над операцией выбора члена.</p>
+<p>Для упрощения синтаксиса C++ предлагает оператор выбора членов из указателя <code>-&gt;</code> (<code>стрелочным оператором</code> ), который можно использовать для выбора членов из указателя на объект:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">    Employee<span class="token operator">*</span> ptr<span class="token punctuation">{</span> <span class="token operator">&amp;</span>joe <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> ptr<span class="token operator">-</span><span class="token operator">&gt;</span>id <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Этот стрелочный оператор не только проще вводить, но и гораздо менее подвержен ошибкам, поскольку косвенное обращение выполняется автоматически, поэтому нет необходимости беспокоиться о проблемах с приоритетом.</p>
+<blockquote>
+<p><em>При использовании указателя для доступа к члену используйте оператор выбора члена из указателя <code>-&gt;</code> вместо оператора выбора члена  <code>.</code>.</em></p>
+</blockquote>
+<h3 id="заключение">Заключение</h3>
+<p>Структуры представляют собой не только самостоятельный инструмент для группировки данных, но и концептуальный фундамент для классов — ключевого элемента объектно-ориентированного программирования в C++. Уверенное владение принципами работы с членами данных, оператором выбора члена и инициализацией по умолчанию обеспечит плавный и логичный переход к изучению полноценных классов.</p>
 </div>
 </body>
 
