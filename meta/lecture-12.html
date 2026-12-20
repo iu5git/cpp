@@ -1,0 +1,1235 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>lecture-12</title>
+  <link rel="stylesheet" href="https://stackedit.io/style.css" />
+</head>
+
+<body class="stackedit">
+  <div class="stackedit__html"><h6 id="лекции-по-курсу-основы-программирования-мгту-им.-баумана-кафедра-иу5"><em>Лекции по курсу “Основы программирования” МГТУ им. Баумана кафедра ИУ5</em></h6>
+<h1 id="лекция-12.-ввод-и-вывод-в-c-iostream-cin-cout-cerr">Лекция 12. Ввод и вывод в C++: <code>iostream</code>, <code>cin</code>, <code>cout</code>, <code>cerr</code></h1>
+<p><strong>Дисциплина:</strong> Основы программирования на C++<br>
+<strong>Продолжительность:</strong> 2 × 45 минут</p>
+<blockquote>
+<p><strong>модель потокового ввода-вывода C++</strong></p>
+</blockquote>
+<hr>
+<h1 id="план">План</h1>
+<h3 id="первая-часть">Первая часть</h3>
+<ol>
+<li><a href="#part1">Входные и выходные (I/O) потоки</a></li>
+<li><a href="#part2">Библиотека <code>iostream</code></a></li>
+<li><a href="#part3">Ввод/вывод в C++</a></li>
+<li><a href="#part4">Стандартные потоки в C++</a></li>
+<li><a href="#part5">Ввод с помощью <code>istream</code></a>
+<ul>
+<li><a href="#part5.1">Оператор извлечения <code>&gt;&gt;</code></a></li>
+<li><a href="#part5.2">Извлечение и пробелы</a></li>
+<li><a href="#part5.3">Ещё несколько полезных функций <code>istream</code></a></li>
+</ul>
+</li>
+<li><a href="#part6">Вывод с использованием <code>ostream</code> и <code>ios</code></a>
+<ul>
+<li><a href="#part6.1">Оператор вставки <code>&lt;&lt;</code></a></li>
+<li><a href="#part6.2">Форматирование</a></li>
+<li><a href="#part6.3">Полезные средства форматирования</a>
+<ul>
+<li><a href="#part6.3.1">Логические значения (<code>boolalpha</code>)</a></li>
+<li><a href="#part6.3.2">Знак перед положительными числами (<code>showpos</code>)</a></li>
+<li><a href="#part6.3.3">Верхний регистр (<code>uppercase</code>)</a></li>
+<li><a href="#part6.3.4">Системы счисления (<code>basefield</code>)</a></li>
+<li><a href="#part6.3.5">Точность, форма записи и десятичная точка</a></li>
+<li><a href="#part6.3.6">Ширина поля, символы-заполнители и выравнивание</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="вторая-часть">Вторая часть</h3>
+<ol start="7">
+<li><a href="#part7">Потоковые классы для работы со строками (<code>&lt;sstream&gt;</code>)</a>
+<ul>
+<li><a href="#part7.1">Основные классы</a></li>
+<li><a href="#part7.2">Запись данных в <code>stringstream</code></a></li>
+<li><a href="#part7.3">Чтение данных из <code>stringstream</code></a></li>
+<li><a href="#part7.4">Преобразование между строками и числами</a></li>
+<li><a href="#part7.5">Очистка <code>stringstream</code> для повторного использования</a></li>
+</ul>
+</li>
+<li><a href="#part8">Состояния потока и проверка входных данных</a>
+<ul>
+<li><a href="#part8.1">Состояния потоков</a></li>
+<li><a href="#part8.2">Строковая проверка</a>
+<ul>
+<li><a href="#part8.2.1">Проверка строк произвольной длины (имя)</a></li>
+<li><a href="#part8.2.2">Проверка строк фиксированного формата по шаблону (телефон)</a></li>
+</ul>
+</li>
+<li><a href="#part8.3">Числовая проверка</a></li>
+</ul>
+</li>
+</ol>
+<hr>
+<h1 id="первая-часть-1">Первая часть</h1>
+<h1 id="part1">1. Входные и выходные (I/O) потоки</h1>
+<p>Функциональность ввода и вывода не является частью основного языка C++, а предоставляется через стандартную библиотеку C++ (и, следовательно, находится в пространстве имен std).</p>
+<h1 id="part2">2. Библиотека <code>iostream</code></h1>
+<p>При добавлении заголовка <code>iostream</code> открывается доступ к целой иерархии классов, отвечающих за функциональность ввода-вывода (включая один класс, который фактически называется <code>iostream</code>). Диаграмму иерархии классов, не связанных с файловым вводом-выводом, можно найти <a href="https://en.cppreference.com/cpp/io">здесь</a>.</p>
+<p><img src="../meta/img/diagramClassHierarchy.svg" alt="Диаграмма иерархии классов"></p>
+<p><strong>Основные группы классов</strong> (на примере узких символов char)</p>
+<ul>
+<li>Базовый уровень (<code>&lt;ios&gt;</code>): управляет состоянием потока, флагами форматирования и связью с буфером.</li>
+<li>Консольный и общий ввод-вывод (<code>&lt;istream&gt;</code>, <code>&lt;ostream&gt;</code>, <code>&lt;iostream&gt;</code>): отвечает за форматированный и неформатированный обмен данными (к нему относятся стандартные объекты <code>cin</code>, <code>cout</code>, <code>cerr</code>, <code>clog</code>).</li>
+<li>Строковые потоки (<code>&lt;sstream&gt;</code>): позволяют читать данные из строки и записывать их в строку в оперативной памяти.</li>
+<li>Файловые потоки (<code>&lt;fstream&gt;</code>): связывают потоковые операции с файлами на диске</li>
+</ul>
+<p>В самом простом виде ввод-вывод в C++ реализуется с помощью <em>потоков</em>. Абстрактно, поток — это просто последовательность байтов, к которым можно обращаться последовательно. Со временем поток может производить или потреблять потенциально неограниченное количество данных.</p>
+<p><em>Входные потоки</em> используются для хранения входных данных от источника, такого как клавиатура, файл или сеть. Например, пользователь может нажать клавишу на клавиатуре, в то время как программа в данный момент не ожидает никаких входных данных. Вместо того чтобы игнорировать нажатие клавиши пользователем, данные помещаются во входной поток, где они будут ждать, пока программа не будет к этому готова.</p>
+<p><em>Выходные потоки</em> используются для хранения выходных данных для конкретного потребителя данных, такого как монитор, файл или принтер. При записи данных на устройство вывода устройство может быть еще не готово к их приему — например, принтер может еще прогреваться, когда программа записывает данные в его выходной поток. Данные будут находиться в выходном потоке до тех пор, пока принтер не начнет их потреблять.</p>
+<p>Некоторые устройства, такие как файлы и сети, способны выступать как в качестве источников ввода, так и вывода.</p>
+<p>Преимущество потоков данных заключается в том, что программисту нужно лишь научиться взаимодействовать с ними, чтобы считывать и записывать данные на самые разные устройства. Детали взаимодействия потока с подключенными к нему устройствами остаются на усмотрение среды разработки или операционной системы.</p>
+<h1 id="part3">3. Ввод/вывод в C++</h1>
+<p><code>ios</code> это псевдоним типа, <code>std::basic_ios&lt;char&gt;</code> определяющий множество общих параметров как для входных, так и для выходных потоков.</p>
+<p>Класс <code>istream</code> является основным классом, используемым при работе с входными потоками. В случае с входными потоками оператор извлечения <code>&gt;&gt;</code> используется для удаления значений из потока. Это логично: когда пользователь нажимает клавишу на клавиатуре, код клавиши помещается во входной поток. Затем ваша программа извлекает значение из потока, чтобы его можно было использовать.</p>
+<p>Класс <code>ostream</code> является основным классом, используемым при работе с выходными потоками. В выходных потоках для записи значений в поток используется оператор вставки <code>&lt;&lt;</code>. Это также логично: вы вставляете свои значения в поток, а потребитель данных (например, монитор) их использует.</p>
+<p>Класс <code>iostream</code> может обрабатывать как ввод, так и вывод, обеспечивая двунаправленный ввод-вывод.</p>
+<h1 id="part4">4. Стандартные потоки в C++</h1>
+<p>Стандартный поток — это предварительно подключенный поток, предоставляемый компьютерной программе её окружением. В C++ есть четыре предопределённых объекта стандартных потоков, которые уже настроены для использования:</p>
+<ul>
+<li><code>cin</code> — объект <code>istream</code>, связанный со стандартным вводом (обычно с клавиатуры).</li>
+<li><code>cout</code> — объект <code>ostream</code>, связанный со стандартным выводом (обычно на монитор).</li>
+<li><code>cerr</code> — объект <code>ostream</code>, связанный со стандартным потоком ошибок (обычно монитором), обеспечивающий вывод без буферизации.</li>
+<li><code>clog</code> — объект <code>ostream</code>, связанный со стандартным потоком ошибок (обычно монитором), обеспечивающий буферизованный вывод.</li>
+</ul>
+<p>Небуферизованный вывод обычно обрабатывается немедленно, тогда как буферизованный вывод обычно сохраняется и записывается в виде блока. Поскольку поток <code>clog</code> используется не очень часто, его часто исключают из списка стандартных потоков.</p>
+<h1 id="part5">5. Ввод с помощью <code>istream</code></h1>
+<p>Библиотека <code>iostream</code> довольно сложная. Рассмотрим наиболее часто используемые функции и различные аспекты класса <code>istream</code>.</p>
+<h2 id="part5.1">Оператор извлечения <code>&gt;&gt;</code></h2>
+<p>В C++ есть предопределенные операции извлечения для всех встроенных типов данных и программно-определяемых (используя перегрузку оператора <code>&gt;&gt;</code> (эта тема будет рассмотрена в следующем семестре)).</p>
+<p>При чтении строк одной из распространенных проблем оператора извлечения является предотвращение переполнения буфера входными данными.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">char</span> buf<span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">]</span><span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cin <span class="token operator">&gt;&gt;</span> buf<span class="token punctuation">;</span>
+</code></pre>
+<p>Что произойдет, если пользователь введет 18 символов? Буфер переполнится, и произойдут неприятности. В целом, делать какие-либо предположения о том, сколько символов введет пользователь, — плохая идея.</p>
+<p>Один из способов решения этой проблемы — использование манипуляторов. Манипулятор — это объект, используемый для изменения потока при применении операторов извлечения <code>&gt;&gt;</code> или вставки <code>&lt;&lt;</code>. Один из манипуляторов, с которым вы уже работали, — это <code>std::endl</code>, который одновременно выводит символ новой строки и очищает буферизованный вывод. C++ предоставляет манипулятор, известный как <code>setw</code> (в заголовочном файле <code>iomanip</code>), который можно использовать для ограничения количества символов, считываемых из потока. Чтобы использовать <code>setw()</code>, просто укажите максимальное количество символов для чтения в качестве параметра и вставьте его в оператор ввода следующим образом:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iomanip&gt;</span></span>
+    <span class="token keyword">char</span> buf<span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">]</span><span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cin <span class="token operator">&gt;&gt;</span> std<span class="token operator">::</span><span class="token function">setw</span><span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">)</span> <span class="token operator">&gt;&gt;</span> buf<span class="token punctuation">;</span>
+</code></pre>
+<p>Теперь эта программа будет считывать из потока только первые 9 символов (оставляя место для завершающего символа). Все оставшиеся символы будут оставаться в потоке до следующего извлечения.</p>
+<h2 id="part5.2">Извлечение и пробелы</h2>
+<p>Оператор извлечения пропускает пробелы (пустые строки, табуляции и переводы строк).</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">char</span> ch<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">while</span> <span class="token punctuation">(</span>std<span class="token operator">::</span>cin <span class="token operator">&gt;&gt;</span> ch<span class="token punctuation">)</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> ch<span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Когда пользователь вводит следующее:</p>
+<pre class=" language-text"><code class="prism  language-text">Hello my name is Alex
+</code></pre>
+<p>Результат выглядит следующим образом:</p>
+<pre class=" language-text"><code class="prism  language-text">HellomynameisAlex
+</code></pre>
+<p>Если требуется получить ввод от пользователя, не отбрасывая пробелы. Для этого класс <code>istream</code> предоставляет множество функций, которые можно использовать.</p>
+<p>Одна из самых полезных функций — <code>get()</code> , которая просто извлекает символ из входного потока. Вот та же программа, что и выше, с использованием get():</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">char</span> ch<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">while</span> <span class="token punctuation">(</span>std<span class="token operator">::</span>cin<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>ch<span class="token punctuation">)</span><span class="token punctuation">)</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> ch<span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Результат:</p>
+<pre class=" language-text"><code class="prism  language-text">Hello my name is Alex
+</code></pre>
+<p>Функция <code>get()</code> также имеет строковую версию, которая принимает максимальное количество символов для чтения:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">char</span> strBuf<span class="token punctuation">[</span><span class="token number">11</span><span class="token punctuation">]</span><span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cin<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>strBuf<span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> strBuf <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Результат:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">Hello my n
+</code></pre>
+<p>Считается только первые 10 символов (один символ пришлось оставить для завершающего символа). Остальные символы оставались во входном потоке.</p>
+<p>Важно отметить, что функция get() не считывает символ новой строки! Это может привести к некоторым неожиданным результатам:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">char</span> name<span class="token punctuation">[</span><span class="token number">11</span><span class="token punctuation">]</span><span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">char</span> city<span class="token punctuation">[</span><span class="token number">11</span><span class="token punctuation">]</span><span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Введите имя: "</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cin<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>name<span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Введите город: "</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cin<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>city<span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// Не будет ждать ввода!</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Имя: ["</span> <span class="token operator">&lt;&lt;</span> name <span class="token operator">&lt;&lt;</span> <span class="token string">"], Город: ["</span> <span class="token operator">&lt;&lt;</span> city <span class="token operator">&lt;&lt;</span> <span class="token string">"]\n"</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Программа выведет на экран:</p>
+<pre class=" language-text"><code class="prism  language-text">Введите имя: Alex
+Введите город: Имя: [Alex], Город: []
+</code></pre>
+<p>А затем завершит работу! Почему он не запросил еще 10 символов? Ответ в том, что первый вызов <code>get()</code> прочитал до символа новой строки и остановился. Второй вызов <code>get()</code> увидел, что в потоке cin все еще есть ввод, и попытался его прочитать. Но первым символом был символ новой строки, поэтому он немедленно остановился.</p>
+<p>Существует еще одна функция, называемая <code>getline()</code> , которая работает аналогично <code>get()</code>, но извлекает (и отбрасывает) разделитель.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">char</span> strBuf<span class="token punctuation">[</span><span class="token number">11</span><span class="token punctuation">]</span><span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    std<span class="token operator">::</span>cin<span class="token punctuation">.</span><span class="token function">getline</span><span class="token punctuation">(</span>strBuf<span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> strBuf <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    std<span class="token operator">::</span>cin<span class="token punctuation">.</span><span class="token function">getline</span><span class="token punctuation">(</span>strBuf<span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> strBuf <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Этот код будет работать так, как ожидается, даже если пользователь введёт строку, содержащую символ новой строки.</p>
+<p>Если нужно узнать, сколько символов было извлечено при последнем вызове функции <code>getline()</code>, используйте функцию <code>gcount()</code> :</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">char</span> strBuf<span class="token punctuation">[</span><span class="token number">100</span><span class="token punctuation">]</span><span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cin<span class="token punctuation">.</span><span class="token function">getline</span><span class="token punctuation">(</span>strBuf<span class="token punctuation">,</span> <span class="token number">100</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> strBuf <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>cin<span class="token punctuation">.</span><span class="token function">gcount</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">" количество прочитанных символов"</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Функция <code>gcount()</code> включает все извлеченные и отброшенные разделители.</p>
+<h2 id="part5.3">Ещё несколько полезных функций <code>istream</code></h2>
+<ul>
+<li>Функция <code>ignore()</code> отбрасывает первый символ в потоке.</li>
+<li>Функция <code>ignore(int nCount)</code> отбрасывает первые <code>nCount</code> символов.</li>
+<li>Функция <code>peek()</code> позволяет прочитать символ из потока, не удаляя его из потока.</li>
+<li>Функция <code>unget()</code> возвращает последний прочитанный символ обратно в поток, чтобы его можно было прочитать снова при следующем вызове.</li>
+<li>Функция <code>putback(char ch)</code> позволяет поместить выбранный вами символ обратно в поток для чтения при следующем вызове.</li>
+</ul>
+<p><code>istream</code> содержит множество других функций и вариантов вышеупомянутых функций, которые могут быть полезны в зависимости от ваших задач. Вы можете найти их на справочном сайте, например, <code>https://en.cppreference.com/w/cpp/io/basic_istream</code>.</p>
+<h1 id="part6">6. Вывод с использованием <code>ostream</code> и <code>ios</code></h1>
+<h2 id="part6.1">Оператор вставки <code>&lt;&lt;</code></h2>
+<p>Оператор вставки <code>&lt;&lt;</code> используется для помещения информации в выходной поток. В C++ существуют предопределенные операции вставки для всех встроенных типов данных и можно переопределить оператор вставки для своих собственных классов.</p>
+<h2 id="part6.2">Форматирование</h2>
+<p>Изменение параметров форматирования можно осуществить двумя способами: с помощью <code>флагов</code> и <code>манипуляторов</code>. <strong>Флаги</strong> можно рассматривать как логические переменные, которые можно включать и выключать. <strong>Манипуляторы</strong> — это объекты, помещенные в поток, которые влияют на способ ввода и вывода данных.</p>
+<p>Чтобы включить флаг, используйте функцию setf() , передав соответствующий флаг в качестве параметра. Например, по умолчанию C++ не выводит знак «+» перед положительными числами. Однако, используя флаг <code>std::ios::showpos</code>, мы можем изменить это поведение:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>cout<span class="token punctuation">.</span><span class="token function">setf</span><span class="token punctuation">(</span>std<span class="token operator">::</span>ios<span class="token operator">::</span>showpos<span class="token punctuation">)</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token number">27</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p>В результате получается следующий вывод:</p>
+<pre class=" language-text"><code class="prism  language-text">+27
+</code></pre>
+<p>С помощью побитового оператора <code>ИЛИ</code> <code>|</code> можно одновременно включить несколько флагов <code>ios</code>:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>cout<span class="token punctuation">.</span><span class="token function">setf</span><span class="token punctuation">(</span>std<span class="token operator">::</span>ios<span class="token operator">::</span>showpos <span class="token operator">|</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>uppercase<span class="token punctuation">)</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token number">1234567.89f</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Результат:</p>
+<pre class=" language-text"><code class="prism  language-text">+1.23457E+06
+</code></pre>
+<p>Чтобы отключить флаг, используйте функцию <code>unsetf()</code> :</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>cout<span class="token punctuation">.</span><span class="token function">setf</span><span class="token punctuation">(</span>std<span class="token operator">::</span>ios<span class="token operator">::</span>showpos<span class="token punctuation">)</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token number">27</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout<span class="token punctuation">.</span><span class="token function">unsetf</span><span class="token punctuation">(</span>std<span class="token operator">::</span>ios<span class="token operator">::</span>showpos<span class="token punctuation">)</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token number">28</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p>В результате получается следующий вывод:</p>
+<pre class=" language-text"><code class="prism  language-text">+27
+28
+</code></pre>
+<p>Есть еще один нюанс при использовании функции <code>setf()</code>, о котором следует упомянуть. Многие флаги принадлежат к группам, называемым группами форматирования. Группа форматирования — это группа флагов, выполняющих аналогичные (иногда взаимоисключающие) параметры форматирования. Например, группа форматирования с именем <strong><code>basefield</code></strong> содержит флаги <code>oct</code>, <code>dec</code> и <code>hex</code>, которые управляют основанием целочисленных значений. По умолчанию установлен флаг <code>dec</code>. Следовательно, если сделать так:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>cout<span class="token punctuation">.</span><span class="token function">setf</span><span class="token punctuation">(</span>std<span class="token operator">::</span>ios<span class="token operator">::</span>hex<span class="token punctuation">)</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token number">27</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p>В результате:</p>
+<pre class=" language-text"><code class="prism  language-text">27
+</code></pre>
+<p>Это не сработало! Причина в том, что <code>setf()</code> только включает флаги — она недостаточно умна, чтобы выключать взаимоисключающие флаги. Следовательно, когда включили <code>std::hex</code>, <code>std::ios::dec</code> остался включенным, и std::ios::dec, по-видимому, имеет приоритет. Есть два способа обойти эту проблему.</p>
+<p>Во-первых, можно отключить <code>std::ios::dec</code>, чтобы был установлен только <code>std::hex</code>:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>cout<span class="token punctuation">.</span><span class="token function">unsetf</span><span class="token punctuation">(</span>std<span class="token operator">::</span>ios<span class="token operator">::</span>dec<span class="token punctuation">)</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout<span class="token punctuation">.</span><span class="token function">setf</span><span class="token punctuation">(</span>std<span class="token operator">::</span>ios<span class="token operator">::</span>hex<span class="token punctuation">)</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token number">27</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Теперь ожидаемый результат:</p>
+<pre class=" language-text"><code class="prism  language-text">1b
+</code></pre>
+<p>Второй способ — использовать другую форму функции <code>setf()</code>, которая принимает два параметра: первый — это устанавливаемый флаг, а второй — группа форматирования, к которой он принадлежит. При использовании этой формы <code>setf()</code> все флаги, принадлежащие группе, отключаются, и включается только переданный флаг. Например:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>cout<span class="token punctuation">.</span><span class="token function">setf</span><span class="token punctuation">(</span>std<span class="token operator">::</span>ios<span class="token operator">::</span>hex<span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>basefield<span class="token punctuation">)</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token number">27</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Это также приводит к ожидаемому результату:</p>
+<pre class=" language-text"><code class="prism  language-text">1b
+</code></pre>
+<p>Использование функций <code>setf()</code> и <code>unsetf()</code> обычно неудобно, поэтому C++ предоставляет второй способ изменения параметров форматирования: <strong>манипуляторы</strong>. Преимущество манипуляторов в том, что они достаточно умны, чтобы включать и выключать соответствующие флаги. Вот пример использования манипуляторов для изменения вывода значения в другой системе счисления:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>hex <span class="token operator">&lt;&lt;</span> <span class="token number">27</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token number">28</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>dec <span class="token operator">&lt;&lt;</span> <span class="token number">29</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Эта программа выдает следующий результат:</p>
+<pre class=" language-text"><code class="prism  language-text">1b
+1c
+29
+</code></pre>
+<p>В целом, использование манипуляторов намного проще, чем установка и снятие флагов. Многие опции доступны как через <em>флаги</em>, так и через <em>манипуляторы</em> (например, изменение базы), однако другие опции доступны только через <em>флаги</em> или через <em>манипуляторы</em>, поэтому важно знать, как использовать и то, и другое.</p>
+<h2 id="part6.3">Полезные средства форматирования</h2>
+<p>Ниже приведён список наиболее полезных флагов, манипуляторов и функций-членов. Флаги находятся в классе <code>std::ios</code>, манипуляторы — в пространстве имён <code>std</code>, а функции-члены — в классе <code>std::ostream</code>.</p>
+<h3 id="part6.3.1">Логические значения (<code>boolalpha</code>)</h3>
+
+<table>
+<thead>
+<tr>
+<th align="left">Группа</th>
+<th align="left">Флаг</th>
+<th align="left">Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">—</td>
+<td align="left"><code>std::ios::boolalpha</code></td>
+<td align="left">Если установлен, логические значения выводятся как <code>true</code> или <code>false</code>. Если не установлен — как <code>0</code> или <code>1</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th align="left">Манипулятор</th>
+<th align="left">Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>std::boolalpha</code></td>
+<td align="left">Логические значения выводятся как <code>true</code> или <code>false</code></td>
+</tr>
+<tr>
+<td align="left"><code>std::noboolalpha</code></td>
+<td align="left">Логические значения выводятся как <code>0</code> или <code>1</code> (по умолчанию)</td>
+</tr>
+</tbody>
+</table><p><strong>Пример:</strong></p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token boolean">true</span> <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> <span class="token boolean">false</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+std<span class="token operator">::</span>cout<span class="token punctuation">.</span><span class="token function">setf</span><span class="token punctuation">(</span>std<span class="token operator">::</span>ios<span class="token operator">::</span>boolalpha<span class="token punctuation">)</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token boolean">true</span> <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> <span class="token boolean">false</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>noboolalpha <span class="token operator">&lt;&lt;</span> <span class="token boolean">true</span> <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> <span class="token boolean">false</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>boolalpha <span class="token operator">&lt;&lt;</span> <span class="token boolean">true</span> <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> <span class="token boolean">false</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p><strong>Результат:</strong></p>
+<pre class=" language-text"><code class="prism  language-text">1 0
+true false
+1 0
+true false
+</code></pre>
+<h3 id="part6.3.2">Знак перед положительными числами (<code>showpos</code>)</h3>
+
+<table>
+<thead>
+<tr>
+<th align="left">Группа</th>
+<th align="left">Флаг</th>
+<th align="left">Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">—</td>
+<td align="left"><code>std::ios::showpos</code></td>
+<td align="left">Если установлен, перед положительными числами ставится знак <code>+</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th align="left">Манипулятор</th>
+<th align="left">Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>std::showpos</code></td>
+<td align="left">Добавляет знак <code>+</code> перед положительными числами</td>
+</tr>
+<tr>
+<td align="left"><code>std::noshowpos</code></td>
+<td align="left">Не добавляет знак <code>+</code> перед положительными числами</td>
+</tr>
+</tbody>
+</table><p><strong>Пример:</strong></p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token number">5</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+std<span class="token operator">::</span>cout<span class="token punctuation">.</span><span class="token function">setf</span><span class="token punctuation">(</span>std<span class="token operator">::</span>ios<span class="token operator">::</span>showpos<span class="token punctuation">)</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token number">5</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>noshowpos <span class="token operator">&lt;&lt;</span> <span class="token number">5</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>showpos <span class="token operator">&lt;&lt;</span> <span class="token number">5</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p><strong>Результат:</strong></p>
+<pre class=" language-text"><code class="prism  language-text">5
++5
+5
++5
+</code></pre>
+<h3 id="part6.3.3">Верхний регистр (<code>uppercase</code>)</h3>
+
+<table>
+<thead>
+<tr>
+<th align="left">Группа</th>
+<th align="left">Флаг</th>
+<th align="left">Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">—</td>
+<td align="left"><code>std::ios::uppercase</code></td>
+<td align="left">Если установлен, используются заглавные буквы</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th align="left">Манипулятор</th>
+<th align="left">Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>std::uppercase</code></td>
+<td align="left">Использовать заглавные буквы</td>
+</tr>
+<tr>
+<td align="left"><code>std::nouppercase</code></td>
+<td align="left">Использовать строчные буквы</td>
+</tr>
+</tbody>
+</table><p><strong>Пример:</strong></p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token number">12345678.9</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+std<span class="token operator">::</span>cout<span class="token punctuation">.</span><span class="token function">setf</span><span class="token punctuation">(</span>std<span class="token operator">::</span>ios<span class="token operator">::</span>uppercase<span class="token punctuation">)</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token number">12345678.9</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>nouppercase <span class="token operator">&lt;&lt;</span> <span class="token number">12345678.9</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>uppercase <span class="token operator">&lt;&lt;</span> <span class="token number">12345678.9</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p><strong>Результат:</strong></p>
+<pre class=" language-text"><code class="prism  language-text">1.23457e+007
+1.23457E+007
+1.23457e+007
+1.23457E+007
+</code></pre>
+<h3 id="part6.3.4">Системы счисления (<code>basefield</code>)</h3>
+
+<table>
+<thead>
+<tr>
+<th align="left">Группа</th>
+<th align="left">Флаг</th>
+<th align="left">Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>std::ios::basefield</code></td>
+<td align="left"><code>std::ios::dec</code></td>
+<td align="left">Выводит значения в десятичной системе счисления (по умолчанию)</td>
+</tr>
+<tr>
+<td align="left"><code>std::ios::basefield</code></td>
+<td align="left"><code>std::ios::hex</code></td>
+<td align="left">Выводит значения в шестнадцатеричной системе счисления</td>
+</tr>
+<tr>
+<td align="left"><code>std::ios::basefield</code></td>
+<td align="left"><code>std::ios::oct</code></td>
+<td align="left">Выводит значения в восьмеричной системе счисления</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th align="left">Манипулятор</th>
+<th align="left">Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>std::dec</code></td>
+<td align="left">Выводить значения в десятичной системе счисления</td>
+</tr>
+<tr>
+<td align="left"><code>std::hex</code></td>
+<td align="left">Выводить значения в шестнадцатеричной системе счисления</td>
+</tr>
+<tr>
+<td align="left"><code>std::oct</code></td>
+<td align="left">Выводить значения в восьмеричной системе счисления</td>
+</tr>
+</tbody>
+</table><p><strong>Пример:</strong></p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token number">27</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+std<span class="token operator">::</span>cout<span class="token punctuation">.</span><span class="token function">setf</span><span class="token punctuation">(</span>std<span class="token operator">::</span>ios<span class="token operator">::</span>dec<span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>basefield<span class="token punctuation">)</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token number">27</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+std<span class="token operator">::</span>cout<span class="token punctuation">.</span><span class="token function">setf</span><span class="token punctuation">(</span>std<span class="token operator">::</span>ios<span class="token operator">::</span>oct<span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>basefield<span class="token punctuation">)</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token number">27</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+std<span class="token operator">::</span>cout<span class="token punctuation">.</span><span class="token function">setf</span><span class="token punctuation">(</span>std<span class="token operator">::</span>ios<span class="token operator">::</span>hex<span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>basefield<span class="token punctuation">)</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token number">27</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>dec <span class="token operator">&lt;&lt;</span> <span class="token number">27</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>oct <span class="token operator">&lt;&lt;</span> <span class="token number">27</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>hex <span class="token operator">&lt;&lt;</span> <span class="token number">27</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p><strong>Результат:</strong></p>
+<pre class=" language-text"><code class="prism  language-text">27
+27
+33
+1b
+27
+33
+1b
+</code></pre>
+<p>Связь между настройкой форматирования через флаги и через манипуляторы понятна, поэтому в дальнейших примерах будем использовать манипуляторы, если для нужной задачи они существуют.</p>
+<h3 id="part6.3.5">Точность, форма записи и десятичная точка</h3>
+<p>С помощью манипуляторов (или флагов) можно изменять точность и формат отображения чисел с плавающей точкой. Несколько параметров форматирования сочетаются между собой довольно сложным образом, поэтому рассмотрим их подробнее.</p>
+
+<table>
+<thead>
+<tr>
+<th align="left">Группа</th>
+<th align="left">Флаг</th>
+<th align="left">Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>std::ios::floatfield</code></td>
+<td align="left"><code>std::ios::fixed</code></td>
+<td align="left">Использовать фиксированную десятичную запись для чисел с плавающей точкой</td>
+</tr>
+<tr>
+<td align="left"><code>std::ios::floatfield</code></td>
+<td align="left"><code>std::ios::scientific</code></td>
+<td align="left">Использовать научную (экспоненциальную) запись для чисел с плавающей точкой</td>
+</tr>
+<tr>
+<td align="left"><code>std::ios::floatfield</code></td>
+<td align="left"><code>(none)</code></td>
+<td align="left">Использовать фиксированную запись для чисел с небольшим количеством цифр и научную — в остальных случаях</td>
+</tr>
+<tr>
+<td align="left">—</td>
+<td align="left"><code>std::ios::showpoint</code></td>
+<td align="left">Всегда отображать десятичную точку и завершающие нули для значений с плавающей точкой</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th align="left">Манипулятор</th>
+<th align="left">Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>std::fixed</code></td>
+<td align="left">Использовать фиксированную десятичную запись</td>
+</tr>
+<tr>
+<td align="left"><code>std::scientific</code></td>
+<td align="left">Использовать научную запись</td>
+</tr>
+<tr>
+<td align="left"><code>std::showpoint</code></td>
+<td align="left">Отображать десятичную точку и завершающие нули для чисел с плавающей точкой</td>
+</tr>
+<tr>
+<td align="left"><code>std::noshowpoint</code></td>
+<td align="left">Не отображать десятичную точку и завершающие нули для чисел с плавающей точкой</td>
+</tr>
+<tr>
+<td align="left"><code>std::setprecision(int)</code></td>
+<td align="left">Устанавливает точность чисел с плавающей точкой (объявлен в заголовочном файле <code>&lt;iomanip&gt;</code>)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th align="left">Функция-член</th>
+<th align="left">Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>std::ios_base::precision()</code></td>
+<td align="left">Возвращает текущую точность чисел с плавающей точкой</td>
+</tr>
+<tr>
+<td align="left"><code>std::ios_base::precision(int)</code></td>
+<td align="left">Устанавливает точность чисел с плавающей точкой и возвращает предыдущее значение точности</td>
+</tr>
+</tbody>
+</table><p>Если используется запись <code>fixed</code> или <code>scientific</code>, точность определяет, сколько знаков после десятичной точки будет отображено. Обратите внимание: если точность меньше количества значащих цифр, число будет округлено.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>fixed <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">3</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">4</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">5</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">6</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">7</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>scientific <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">3</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">4</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">5</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">6</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">7</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p><strong>Результат:</strong></p>
+<pre class=" language-text"><code class="prism  language-text">123.456
+123.4560
+123.45600
+123.456000
+123.4560000
+
+1.235e+002
+1.2346e+002
+1.23456e+002
+1.234560e+002
+1.2345600e+002
+</code></pre>
+<p>Если не используется ни <code>fixed</code>, ни <code>scientific</code>, точность определяет общее количество отображаемых значащих цифр. И снова, если точность меньше количества значащих цифр, число будет округлено.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">3</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">4</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">5</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">6</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">7</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p><strong>Результат:</strong></p>
+<pre class=" language-text"><code class="prism  language-text">123
+123.5
+123.46
+123.456
+123.456
+</code></pre>
+<p>С помощью манипулятора или флага <code>showpoint</code> можно заставить поток выводить десятичную точку и завершающие нули.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>showpoint <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">3</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">4</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">5</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">6</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setprecision</span><span class="token punctuation">(</span><span class="token number">7</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token number">123.456</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p><strong>Результат:</strong></p>
+<pre class=" language-text"><code class="prism  language-text">123.
+123.5
+123.46
+123.456
+123.4560
+</code></pre>
+<p>Ниже приведена сводная таблица с дополнительными примерами:</p>
+
+<table>
+<thead>
+<tr>
+<th align="left">Режим</th>
+<th align="center">Точность</th>
+<th align="left"><code>12345.0</code></th>
+<th align="left"><code>0.12345</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">Обычный (<code>Normal</code>)</td>
+<td align="center">3</td>
+<td align="left"><code>1.23e+004</code></td>
+<td align="left"><code>0.123</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="center">4</td>
+<td align="left"><code>1.235e+004</code></td>
+<td align="left"><code>0.1235</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="center">5</td>
+<td align="left"><code>12345</code></td>
+<td align="left"><code>0.12345</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="center">6</td>
+<td align="left"><code>12345</code></td>
+<td align="left"><code>0.12345</code></td>
+</tr>
+<tr>
+<td align="left"><code>Showpoint</code></td>
+<td align="center">3</td>
+<td align="left"><code>1.23e+004</code></td>
+<td align="left"><code>0.123</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="center">4</td>
+<td align="left"><code>1.235e+004</code></td>
+<td align="left"><code>0.1235</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="center">5</td>
+<td align="left"><code>12345.</code></td>
+<td align="left"><code>0.12345</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="center">6</td>
+<td align="left"><code>12345.0</code></td>
+<td align="left"><code>0.123450</code></td>
+</tr>
+<tr>
+<td align="left"><code>Fixed</code></td>
+<td align="center">3</td>
+<td align="left"><code>12345.000</code></td>
+<td align="left"><code>0.123</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="center">4</td>
+<td align="left"><code>12345.0000</code></td>
+<td align="left"><code>0.1235</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="center">5</td>
+<td align="left"><code>12345.00000</code></td>
+<td align="left"><code>0.12345</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="center">6</td>
+<td align="left"><code>12345.000000</code></td>
+<td align="left"><code>0.123450</code></td>
+</tr>
+<tr>
+<td align="left"><code>Scientific</code></td>
+<td align="center">3</td>
+<td align="left"><code>1.235e+004</code></td>
+<td align="left"><code>1.235e-001</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="center">4</td>
+<td align="left"><code>1.2345e+004</code></td>
+<td align="left"><code>1.2345e-001</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="center">5</td>
+<td align="left"><code>1.23450e+004</code></td>
+<td align="left"><code>1.23450e-001</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="center">6</td>
+<td align="left"><code>1.234500e+004</code></td>
+<td align="left"><code>1.234500e-001</code></td>
+</tr>
+</tbody>
+</table><h3 id="part6.3.6">Ширина поля, символы-заполнители и выравнивание</h3>
+<p>Обычно при выводе чисел пространство вокруг них никак не учитывается. Однако числа можно выравнивать по левому или правому краю. Для этого сначала нужно задать ширину поля — количество позиций вывода, которое будет отведено под значение. Если само выводимое число короче ширины поля, оно будет выровнено по левому или правому краю (в зависимости от настроек). Если же число длиннее ширины поля, оно не обрежется, а выйдет за пределы поля.</p>
+
+<table>
+<thead>
+<tr>
+<th align="left">Группа</th>
+<th align="left">Флаг</th>
+<th align="left">Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>std::ios::adjustfield</code></td>
+<td align="left"><code>std::ios::internal</code></td>
+<td align="left">Выравнивает знак числа по левому краю, а само значение — по правому</td>
+</tr>
+<tr>
+<td align="left"><code>std::ios::adjustfield</code></td>
+<td align="left"><code>std::ios::left</code></td>
+<td align="left">Выравнивает знак и значение по левому краю</td>
+</tr>
+<tr>
+<td align="left"><code>std::ios::adjustfield</code></td>
+<td align="left"><code>std::ios::right</code></td>
+<td align="left">Выравнивает знак и значение по правому краю (по умолчанию)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th align="left">Манипулятор</th>
+<th align="left">Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>std::internal</code></td>
+<td align="left">Выравнивает знак числа по левому краю, а само значение — по правому</td>
+</tr>
+<tr>
+<td align="left"><code>std::left</code></td>
+<td align="left">Выравнивает знак и значение по левому краю</td>
+</tr>
+<tr>
+<td align="left"><code>std::right</code></td>
+<td align="left">Выравнивает знак и значение по правому краю</td>
+</tr>
+<tr>
+<td align="left"><code>std::setfill(char)</code></td>
+<td align="left">Устанавливает переданный символ в качестве заполнителя (объявлен в заголовочном файле <code>&lt;iomanip&gt;</code>)</td>
+</tr>
+<tr>
+<td align="left"><code>std::setw(int)</code></td>
+<td align="left">Устанавливает ширину поля для ввода и вывода (объявлен в заголовочном файле <code>&lt;iomanip&gt;</code>)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th align="left">Функция-член</th>
+<th align="left">Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>std::basic_ostream::fill()</code></td>
+<td align="left">Возвращает текущий символ-заполнитель</td>
+</tr>
+<tr>
+<td align="left"><code>std::basic_ostream::fill(char)</code></td>
+<td align="left">Устанавливает символ-заполнитель и возвращает предыдущий символ-заполнитель</td>
+</tr>
+<tr>
+<td align="left"><code>std::ios_base::width()</code></td>
+<td align="left">Возвращает текущую ширину поля</td>
+</tr>
+<tr>
+<td align="left"><code>std::ios_base::width(int)</code></td>
+<td align="left">Устанавливает текущую ширину поля и возвращает предыдущую ширину поля</td>
+</tr>
+</tbody>
+</table><p>Чтобы воспользоваться любым из этих средств выравнивания, сначала необходимо задать ширину поля. Это можно сделать с помощью функции-члена <code>width(int)</code> или манипулятора <code>setw()</code>. Обратите внимание, что по умолчанию используется выравнивание по правому краю.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token operator">-</span><span class="token number">12345</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// вывод по умолчанию без задания ширины поля</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setw</span><span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token operator">-</span><span class="token number">12345</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// вывод по умолчанию с шириной поля</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setw</span><span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>left <span class="token operator">&lt;&lt;</span> <span class="token operator">-</span><span class="token number">12345</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// выравнивание по левому краю</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setw</span><span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>right <span class="token operator">&lt;&lt;</span> <span class="token operator">-</span><span class="token number">12345</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// выравнивание по правому краю</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setw</span><span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>internal <span class="token operator">&lt;&lt;</span> <span class="token operator">-</span><span class="token number">12345</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// внутреннее выравнивание</span>
+</code></pre>
+<p><strong>Результат:</strong></p>
+<pre class=" language-text"><code class="prism  language-text">-12345
+    -12345
+-12345
+    -12345
+-    12345
+</code></pre>
+<p>Важно отметить, что <code>setw()</code> и <code>width()</code> действуют только на следующую операцию вывода. В отличие от многих других флагов и манипуляторов, их действие не сохраняется.</p>
+<p>Теперь зададим символ-заполнитель и повторим тот же пример:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>cout<span class="token punctuation">.</span><span class="token function">fill</span><span class="token punctuation">(</span><span class="token string">'*'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token operator">-</span><span class="token number">12345</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// вывод по умолчанию без задания ширины поля</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setw</span><span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token operator">-</span><span class="token number">12345</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// вывод по умолчанию с шириной поля</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setw</span><span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>left <span class="token operator">&lt;&lt;</span> <span class="token operator">-</span><span class="token number">12345</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// выравнивание по левому краю</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setw</span><span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>right <span class="token operator">&lt;&lt;</span> <span class="token operator">-</span><span class="token number">12345</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// выравнивание по правому краю</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span><span class="token function">setw</span><span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>internal <span class="token operator">&lt;&lt;</span> <span class="token operator">-</span><span class="token number">12345</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span> <span class="token comment">// внутреннее выравнивание</span>
+</code></pre>
+<p><strong>Результат:</strong></p>
+<pre class=" language-text"><code class="prism  language-text">-12345
+****-12345
+-12345****
+****-12345
+-****12345
+</code></pre>
+<p>Обратите внимание, что все пустые позиции в поле были заполнены символом-заполнителем.</p>
+<p>В классе <code>ostream</code> и библиотеке <code>iostream</code> есть и другие функции вывода, флаги и манипуляторы, которые могут оказаться полезными в зависимости от ваших задач. Как и в случае с классом <code>istream</code>, эти темы лучше подходят для учебника или справочника, посвящённого стандартной библиотеке.</p>
+<hr>
+<p>перерыв</p>
+<hr>
+<h1 id="вторая-часть-1">Вторая часть</h1>
+<h1 id="part7">7. Потоковые классы для работы со строками (<code>&lt;sstream&gt;</code>)</h1>
+<p>До этого момента во всех примерах ввода-вывода мы записывали данные в <code>std::cout</code> или считывали их из <code>std::cin</code>. Однако в стандартной библиотеке C++ есть ещё одна группа классов — <strong>строковые потоки</strong> (<em>string streams</em>). Они позволяют использовать привычные операторы вставки (<code>&lt;&lt;</code>) и извлечения (<code>&gt;&gt;</code>) для работы со <strong>строками в памяти</strong>.</p>
+<p>Как и <code>istream</code> с <code>ostream</code>, строковые потоки используют внутренний буфер для хранения данных. Главное отличие в том, что они <strong>не связаны с физическими устройствами ввода-вывода</strong> (клавиатурой, экраном или файлами). Основные задачи строковых потоков — накопление (буферизация) вывода для последующего отображения или построчный разбор входных данных.</p>
+<p>Для работы со строковыми потоками необходимо подключить заголовочный файл <code>&lt;sstream&gt;</code>.</p>
+<h2 id="part7.1">Основные классы</h2>
+<p>В библиотеке определены шесть классов (три для обычных символов <code>char</code> и три для широких <code>wchar_t</code>):</p>
+
+<table>
+<thead>
+<tr>
+<th align="left">Обычные символы (<code>char</code>)</th>
+<th align="left">Широкие символы (<code>wchar_t</code>)</th>
+<th align="left">Базовый класс</th>
+<th align="left">Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>std::istringstream</code></td>
+<td align="left"><code>std::wistringstream</code></td>
+<td align="left"><code>istream</code> / <code>wistream</code></td>
+<td align="left">Чтение данных из строкового потока</td>
+</tr>
+<tr>
+<td align="left"><code>std::ostringstream</code></td>
+<td align="left"><code>std::wostringstream</code></td>
+<td align="left"><code>ostream</code> / <code>wostream</code></td>
+<td align="left">Запись данных в строковый поток</td>
+</tr>
+<tr>
+<td align="left"><code>std::stringstream</code></td>
+<td align="left"><code>std::wstringstream</code></td>
+<td align="left"><code>iostream</code> / <code>wiostream</code></td>
+<td align="left">Одновременное чтение и запись</td>
+</tr>
+</tbody>
+</table><p><em>(Примечание: в методах этих классов фигурирует стандартный строковый тип <code>std::string</code>, который мы подробно изучим позже — здесь он используется только для демонстрации работы буфера).</em></p>
+<h2 id="part7.2">Запись данных в <code>stringstream</code></h2>
+<p>Поместить данные в строковый поток можно двумя способами:</p>
+<ol>
+<li><strong>С помощью оператора вставки (<code>&lt;&lt;</code>):</strong></li>
+</ol>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>stringstream os <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+os <span class="token operator">&lt;&lt;</span> <span class="token string">"en garde!\n"</span><span class="token punctuation">;</span> <span class="token comment">// помещаем строку "en garde!" в поток</span>
+</code></pre>
+<ol start="2">
+<li><strong>С помощью функции-члена <code>.str(...)</code> (задаёт содержимое буфера целиком):</strong></li>
+</ol>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>stringstream os <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+os<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span><span class="token string">"en garde!"</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// записываем "en garde!" в буфер потока</span>
+</code></pre>
+<h2 id="part7.3">Чтение данных из <code>stringstream</code></h2>
+<p>Извлечь данные из строкового потока также можно двумя способами:</p>
+<ol>
+<li><strong>Получить весь буфер целиком с помощью <code>.str()</code>:</strong></li>
+</ol>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>stringstream os <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+os <span class="token operator">&lt;&lt;</span> <span class="token string">"12345 67.89\n"</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> os<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// выводит содержимое всего буфера</span>
+</code></pre>
+<p><strong>Результат:</strong></p>
+<pre class=" language-text"><code class="prism  language-text">12345 67.89
+</code></pre>
+<ol start="2">
+<li><strong>Считать данные по частям с помощью оператора извлечения (<code>&gt;&gt;</code>):</strong></li>
+</ol>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>stringstream os <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+os <span class="token operator">&lt;&lt;</span> <span class="token string">"12345 67.89"</span><span class="token punctuation">;</span> <span class="token comment">// помещаем строку с числами в поток</span>
+
+<span class="token keyword">char</span> strValue<span class="token punctuation">[</span><span class="token number">20</span><span class="token punctuation">]</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+os <span class="token operator">&gt;&gt;</span> strValue<span class="token punctuation">;</span>
+
+<span class="token keyword">char</span> strValue2<span class="token punctuation">[</span><span class="token number">20</span><span class="token punctuation">]</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+os <span class="token operator">&gt;&gt;</span> strValue2<span class="token punctuation">;</span>
+
+<span class="token comment">// вывод считанных частей через дефис</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> strValue <span class="token operator">&lt;&lt;</span> <span class="token string">" - "</span> <span class="token operator">&lt;&lt;</span> strValue2 <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p><strong>Результат:</strong></p>
+<pre class=" language-text"><code class="prism  language-text">12345 - 67.89
+</code></pre>
+<blockquote>
+<p><strong>Важно:</strong> <em>оператор <code>&gt;&gt;</code> последовательно продвигается по потоку — каждый следующий вызов извлекает очередное значение (до пробельного символа). При этом функция <code>.str()</code> всегда возвращает <strong>весь</strong> буфер целиком, даже если часть данных уже была считана оператором <code>&gt;&gt;</code>.</em></p>
+</blockquote>
+<h2 id="part7.4">Преобразование между строками и числами</h2>
+<p>Поскольку операторы <code>&lt;&lt;</code> и <code>&gt;&gt;</code> умеют работать со всеми базовыми типами данных, <code>std::stringstream</code> удобно использовать для преобразования чисел в строки и наоборот.</p>
+<h3 id="преобразование-чисел-в-строку">Преобразование чисел в строку</h3>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>stringstream os <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">constexpr</span> <span class="token keyword">int</span> nValue <span class="token punctuation">{</span> <span class="token number">12345</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">constexpr</span> <span class="token keyword">double</span> dValue <span class="token punctuation">{</span> <span class="token number">67.89</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+os <span class="token operator">&lt;&lt;</span> nValue <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> dValue<span class="token punctuation">;</span> <span class="token comment">// записываем числа в поток</span>
+
+<span class="token keyword">char</span> strValue1<span class="token punctuation">[</span><span class="token number">20</span><span class="token punctuation">]</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">char</span> strValue2<span class="token punctuation">[</span><span class="token number">20</span><span class="token punctuation">]</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+os <span class="token operator">&gt;&gt;</span> strValue1 <span class="token operator">&gt;&gt;</span> strValue2<span class="token punctuation">;</span> <span class="token comment">// считываем их обратно уже как строки</span>
+
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> strValue1 <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> strValue2 <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p><strong>Результат:</strong></p>
+<pre class=" language-text"><code class="prism  language-text">12345 67.89
+</code></pre>
+<h3 id="преобразование-строки-в-числа">Преобразование строки в числа</h3>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>stringstream os <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+os <span class="token operator">&lt;&lt;</span> <span class="token string">"12345 67.89"</span><span class="token punctuation">;</span> <span class="token comment">// помещаем строку в поток</span>
+
+<span class="token keyword">int</span> nValue <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token keyword">double</span> dValue <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+os <span class="token operator">&gt;&gt;</span> nValue <span class="token operator">&gt;&gt;</span> dValue<span class="token punctuation">;</span> <span class="token comment">// извлекаем значения в числовые переменные</span>
+
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> nValue <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span> <span class="token operator">&lt;&lt;</span> dValue <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+</code></pre>
+<p><strong>Результат:</strong></p>
+<pre class=" language-text"><code class="prism  language-text">12345 67.89
+</code></pre>
+<h2 id="part7.5">Очистка <code>stringstream</code> для повторного использования</h2>
+<p>Чтобы очистить буфер строкового потока перед повторным использованием, достаточно передать в <code>.str()</code> пустую строку:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>stringstream os <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+os <span class="token operator">&lt;&lt;</span> <span class="token string">"Hello "</span><span class="token punctuation">;</span>
+
+os<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span><span class="token string">""</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// очищаем буфер</span>
+
+os <span class="token operator">&lt;&lt;</span> <span class="token string">"World!"</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> os<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<p><strong>Результат:</strong></p>
+<pre class=" language-text"><code class="prism  language-text">World!
+</code></pre>
+<p>При очистке потока хорошей практикой также считается вызов функции-члена <code>.clear()</code>:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>stringstream os <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+os <span class="token operator">&lt;&lt;</span> <span class="token string">"Hello "</span><span class="token punctuation">;</span>
+
+os<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span><span class="token string">""</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// очищаем буфер</span>
+os<span class="token punctuation">.</span><span class="token function">clear</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// сбрасываем флаги ошибок потока</span>
+
+os <span class="token operator">&lt;&lt;</span> <span class="token string">"World!"</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> os<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Функция <code>.clear()</code> сбрасывает любые флаги ошибок, которые могли возникнуть при предыдущих операциях (например, при достижении конца потока), и возвращает поток в нормальное рабочее состояние.</p>
+<h1 id="part8">8. Состояния потока и проверка входных данных</h1>
+<h2 id="part8.1">Состояния потоков</h2>
+<p>В классе <code>ios_base</code> определены флаги состояния, сигнализирующие об ошибках и особых ситуациях при работе с потоками. Обычно к ним обращаются через производный класс <code>std::ios</code> (например, <code>std::ios::failbit</code>):</p>
+
+<table>
+<thead>
+<tr>
+<th align="left">Флаг</th>
+<th align="left">Функция-член</th>
+<th align="left">Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>goodbit</code></td>
+<td align="left"><code>good()</code></td>
+<td align="left">Всё в порядке, поток готов к работе</td>
+</tr>
+<tr>
+<td align="left"><code>badbit</code></td>
+<td align="left"><code>bad()</code></td>
+<td align="left">Критическая ошибка потока или сбой буфера</td>
+</tr>
+<tr>
+<td align="left"><code>eofbit</code></td>
+<td align="left"><code>eof()</code></td>
+<td align="left">Достигнут конец файла (<em>End Of File</em>)</td>
+</tr>
+<tr>
+<td align="left"><code>failbit</code></td>
+<td align="left"><code>fail()</code></td>
+<td align="left">Некритическая ошибка формата (например, введены буквы вместо числа)</td>
+</tr>
+</tbody>
+</table><p>Для управления состоянием используются следующие методы:</p>
+<ul>
+<li><code>clear()</code> — сбрасывает все флаги ошибок и возвращает поток в состояние <code>goodbit</code>;</li>
+<li><code>clear(state)</code> / <code>setstate(state)</code> — устанавливают нужный флаг состояния;</li>
+<li><code>rdstate()</code> — возвращает текущие флаги состояния.</li>
+</ul>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Enter your age: "</span><span class="token punctuation">;</span>
+<span class="token keyword">int</span> age <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cin <span class="token operator">&gt;&gt;</span> age<span class="token punctuation">;</span>
+</code></pre>
+<p>Если пользователь введёт <code>"Alex"</code> вместо числа, <code>std::cin</code> не сможет извлечь значение в <code>age</code> и установит <code>failbit</code>.</p>
+<blockquote>
+<p><strong>Важно:</strong> <em>если в потоке установлен любой флаг ошибки, все дальнейшие операции с этим потоком <strong>игнорируются</strong>, пока вы не вызовете <code>.clear()</code></em>.</p>
+</blockquote>
+<h2 id="part8.2">Строковая проверка</h2>
+<p>При строковой проверке ввод считывается в C-строку (<code>std::cin.getline</code>), а затем проверяется посимвольно с помощью функций из заголовочного файла <code>&lt;cctype&gt;</code>:</p>
+
+<table>
+<thead>
+<tr>
+<th align="left">Функция</th>
+<th align="left">Проверяет, является ли символ…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>std::isalpha(int)</code></td>
+<td align="left">буквой</td>
+</tr>
+<tr>
+<td align="left"><code>std::isdigit(int)</code></td>
+<td align="left">десятичной цифрой (<code>0</code>–<code>9</code>)</td>
+</tr>
+<tr>
+<td align="left"><code>std::isalnum(int)</code></td>
+<td align="left">буквой или цифрой</td>
+</tr>
+<tr>
+<td align="left"><code>std::isspace(int)</code></td>
+<td align="left">пробельным символом (пробел, <code>\t</code>, <code>\n</code> и др.)</td>
+</tr>
+<tr>
+<td align="left"><code>std::ispunct(int)</code></td>
+<td align="left">знаком пунктуации</td>
+</tr>
+<tr>
+<td align="left"><code>std::isprint(int)</code></td>
+<td align="left">печатным символом (включая пробел)</td>
+</tr>
+<tr>
+<td align="left"><code>std::isgraph(int)</code></td>
+<td align="left">печатным символом (кроме пробела)</td>
+</tr>
+<tr>
+<td align="left"><code>std::iscntrl(int)</code></td>
+<td align="left">управляющим символом</td>
+</tr>
+<tr>
+<td align="left"><code>std::isxdigit(int)</code></td>
+<td align="left">шестнадцатеричной цифрой (<code>0</code>–<code>9</code>, <code>a</code>–<code>f</code>, <code>A</code>–<code>F</code>)</td>
+</tr>
+</tbody>
+</table><p><em>(Примечание: перед передачей в функции <code>&lt;cctype&gt;</code> символ <code>char</code> следует приводить к <code>unsigned char</code>, чтобы избежать неопределённого поведения).</em></p>
+<h3 id="part8.2.1">Проверка строк произвольной длины (имя)</h3>
+<p>Проходим по строке до нуль-терминатора <code>'\0'</code> и проверяем, что каждый символ — буква или пробел:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;cctype&gt;</span> </span><span class="token comment">// std::isalpha, std::isspace</span>
+
+<span class="token keyword">bool</span> <span class="token function">isValidName</span><span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token keyword">char</span><span class="token operator">*</span> name<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>name <span class="token operator">==</span> <span class="token keyword">nullptr</span> <span class="token operator">||</span> name<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span> <span class="token operator">==</span> <span class="token string">'\0'</span><span class="token punctuation">)</span>
+        <span class="token keyword">return</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">int</span> i <span class="token punctuation">{</span> <span class="token number">0</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> name<span class="token punctuation">[</span>i<span class="token punctuation">]</span> <span class="token operator">!=</span> <span class="token string">'\0'</span><span class="token punctuation">;</span> <span class="token operator">++</span>i<span class="token punctuation">)</span><span class="token punctuation">{</span>
+        <span class="token keyword">unsigned</span> <span class="token keyword">char</span> ch <span class="token punctuation">{</span> <span class="token keyword">static_cast</span><span class="token operator">&lt;</span><span class="token keyword">unsigned</span> <span class="token keyword">char</span><span class="token operator">&gt;</span><span class="token punctuation">(</span>name<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>std<span class="token operator">::</span><span class="token function">isalpha</span><span class="token punctuation">(</span>ch<span class="token punctuation">)</span> <span class="token operator">&amp;&amp;</span> <span class="token operator">!</span>std<span class="token operator">::</span><span class="token function">isspace</span><span class="token punctuation">(</span>ch<span class="token punctuation">)</span><span class="token punctuation">)</span>
+            <span class="token keyword">return</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">return</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<h3 id="part8.2.2">Проверка строк фиксированного формата по шаблону (телефон)</h3>
+<p>Если формат жёсткий (например, <code>"(###) ###-####"</code>), строку удобно сверять с маской, где <code>#</code> — цифра, <code>@</code> — буква, <code>_</code> — пробел, <code>?</code> — любой символ, а остальные символы должны совпадать буквально:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;cctype&gt;</span>  </span><span class="token comment">// std::isdigit, std::isspace, std::isalpha</span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;cstring&gt;</span> </span><span class="token comment">// std::strlen</span>
+
+<span class="token keyword">bool</span> <span class="token function">inputMatches</span><span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token keyword">char</span><span class="token operator">*</span> input<span class="token punctuation">,</span> <span class="token keyword">const</span> <span class="token keyword">char</span><span class="token operator">*</span> pattern<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>std<span class="token operator">::</span><span class="token function">strlen</span><span class="token punctuation">(</span>input<span class="token punctuation">)</span> <span class="token operator">!=</span> std<span class="token operator">::</span><span class="token function">strlen</span><span class="token punctuation">(</span>pattern<span class="token punctuation">)</span><span class="token punctuation">)</span>
+        <span class="token keyword">return</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">int</span> i <span class="token punctuation">{</span> <span class="token number">0</span> <span class="token punctuation">}</span><span class="token punctuation">;</span> pattern<span class="token punctuation">[</span>i<span class="token punctuation">]</span> <span class="token operator">!=</span> <span class="token string">'\0'</span><span class="token punctuation">;</span> <span class="token operator">++</span>i<span class="token punctuation">)</span><span class="token punctuation">{</span>
+        <span class="token keyword">unsigned</span> <span class="token keyword">char</span> ch <span class="token punctuation">{</span> <span class="token keyword">static_cast</span><span class="token operator">&lt;</span><span class="token keyword">unsigned</span> <span class="token keyword">char</span><span class="token operator">&gt;</span><span class="token punctuation">(</span>input<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+        <span class="token keyword">switch</span> <span class="token punctuation">(</span>pattern<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+            <span class="token keyword">case</span> <span class="token string">'#'</span><span class="token operator">:</span>
+                <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>std<span class="token operator">::</span><span class="token function">isdigit</span><span class="token punctuation">(</span>ch<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+                    <span class="token keyword">return</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+                <span class="token punctuation">}</span>
+            <span class="token keyword">break</span><span class="token punctuation">;</span>
+            <span class="token keyword">case</span> <span class="token string">'_'</span><span class="token operator">:</span>
+                <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>std<span class="token operator">::</span><span class="token function">isspace</span><span class="token punctuation">(</span>ch<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+                    <span class="token keyword">return</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+                <span class="token punctuation">}</span>
+                <span class="token keyword">break</span><span class="token punctuation">;</span>
+            <span class="token keyword">case</span> <span class="token string">'@'</span><span class="token operator">:</span>
+                <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>std<span class="token operator">::</span><span class="token function">isalpha</span><span class="token punctuation">(</span>ch<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+                    <span class="token keyword">return</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+                <span class="token punctuation">}</span>
+                <span class="token keyword">break</span><span class="token punctuation">;</span>
+            <span class="token keyword">case</span> <span class="token string">'?'</span><span class="token operator">:</span>
+                <span class="token keyword">break</span><span class="token punctuation">;</span> <span class="token comment">// подходит любой символ</span>
+            <span class="token keyword">default</span><span class="token operator">:</span>
+                <span class="token keyword">if</span> <span class="token punctuation">(</span>input<span class="token punctuation">[</span>i<span class="token punctuation">]</span> <span class="token operator">!=</span> pattern<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+                    <span class="token keyword">return</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+                <span class="token punctuation">}</span>
+                <span class="token keyword">break</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">return</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<h2 id="part8.3">Числовая проверка</h2>
+<p>При извлечении числа через <code>std::cin &gt;&gt; age</code> нужно учитывать три ситуации:</p>
+<ol>
+<li><strong>Введены не цифры</strong> (например, <code>"abc"</code>) — взводится <code>failbit</code>. Необходимо сбросить ошибку через <code>clear()</code> и очистить буфер через <code>ignore()</code>.</li>
+<li><strong>Введён «хвост» после числа</strong> (например, <code>"34abcd"</code>) — <code>34</code> запишется в <code>age</code>, <code>failbit</code> <strong>не установится</strong>, а <code>"abcd"</code> останется в буфере. Вызов <code>ignore()</code> удаляет этот остаток, а <code>gcount() &gt; 1</code> позволяет обнаружить, что кроме символа <code>'\n'</code> в строке были лишние символы, и отклонить ввод.</li>
+<li><strong>Число вне допустимого диапазона</strong> (например, <code>age &lt;= 0</code>) — проверяется обычным условием после очистки потока.</li>
+</ol>
+<p>Итоговый шаблон безопасного ввода положительного целого числа:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;limits&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">int</span> age <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">while</span> <span class="token punctuation">(</span><span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Enter your age: "</span><span class="token punctuation">;</span>
+        std<span class="token operator">::</span>cin <span class="token operator">&gt;&gt;</span> age<span class="token punctuation">;</span>
+
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>std<span class="token operator">::</span>cin<span class="token punctuation">.</span><span class="token function">fail</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">{</span> <span class="token comment">// 1. Извлечение не удалось (введены не цифры)</span>
+            std<span class="token operator">::</span>cin<span class="token punctuation">.</span><span class="token function">clear</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// сбрасываем ошибку обратно в goodbit</span>
+            std<span class="token operator">::</span>cin<span class="token punctuation">.</span><span class="token function">ignore</span><span class="token punctuation">(</span>std<span class="token operator">::</span>numeric_limits<span class="token operator">&lt;</span>std<span class="token operator">::</span>streamsize<span class="token operator">&gt;</span><span class="token operator">::</span><span class="token function">max</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token string">'\n'</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// очищаем буфер</span>
+            <span class="token keyword">continue</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+
+        <span class="token comment">// 2. Удаляем остаток строки до '\n' и проверяем, не было ли лишних символов</span>
+        std<span class="token operator">::</span>cin<span class="token punctuation">.</span><span class="token function">ignore</span><span class="token punctuation">(</span>std<span class="token operator">::</span>numeric_limits<span class="token operator">&lt;</span>std<span class="token operator">::</span>streamsize<span class="token operator">&gt;</span><span class="token operator">::</span><span class="token function">max</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token string">'\n'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>std<span class="token operator">::</span>cin<span class="token punctuation">.</span><span class="token function">gcount</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">&gt;</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">{</span> <span class="token comment">// удалено больше одного символа (не только '\n')</span>
+            <span class="token keyword">continue</span><span class="token punctuation">;</span> <span class="token comment">// отклоняем ввод вида "34abcd"</span>
+        <span class="token punctuation">}</span>
+
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>age <span class="token operator">&lt;=</span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">{</span> <span class="token comment">// 3. Проверяем диапазон</span>
+            <span class="token keyword">continue</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+
+        <span class="token keyword">break</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"You entered: "</span> <span class="token operator">&lt;&lt;</span> age <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<h3 id="альтернатива-чтение-числа-через-строку">Альтернатива: чтение числа через строку</h3>
+<p>Другой распространённый подход — считать всю строку целиком через <code>std::cin.getline</code>, а затем преобразовать её в число с помощью <code>std::strtol</code> (из <code>&lt;cstdlib&gt;</code>). Функция <code>std::strtol</code> записывает в <code>endPtr</code> адрес первого нераспознанного символа: если строка разобрана полностью, <code>*endPtr</code> будет равен <code>'\0'</code>.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;cstdlib&gt;</span> </span><span class="token comment">// std::strtol</span>
+
+<span class="token keyword">bool</span> <span class="token function">extractAge</span><span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token keyword">char</span><span class="token operator">*</span> str<span class="token punctuation">,</span> <span class="token keyword">int</span><span class="token operator">&amp;</span> outAge<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>str <span class="token operator">==</span> <span class="token keyword">nullptr</span> <span class="token operator">||</span> str<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span> <span class="token operator">==</span> <span class="token string">'\0'</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+        <span class="token keyword">return</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">char</span><span class="token operator">*</span> endPtr <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">long</span> value <span class="token punctuation">{</span> std<span class="token operator">::</span><span class="token function">strtol</span><span class="token punctuation">(</span>str<span class="token punctuation">,</span> <span class="token operator">&amp;</span>endPtr<span class="token punctuation">,</span> <span class="token number">10</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>endPtr <span class="token operator">==</span> str <span class="token operator">||</span> <span class="token operator">*</span>endPtr <span class="token operator">!=</span> <span class="token string">'\0'</span> <span class="token operator">||</span> value <span class="token operator">&lt;=</span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+        <span class="token keyword">return</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    outAge <span class="token operator">=</span> <span class="token keyword">static_cast</span><span class="token operator">&lt;</span><span class="token keyword">int</span><span class="token operator">&gt;</span><span class="token punctuation">(</span>value<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+</div>
+</body>
+
+</html>
