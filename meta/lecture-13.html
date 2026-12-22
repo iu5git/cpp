@@ -1,0 +1,458 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>lecture-13</title>
+  <link rel="stylesheet" href="https://stackedit.io/style.css" />
+</head>
+
+<body class="stackedit">
+  <div class="stackedit__html"><h6 id="лекции-по-курсу-основы-программирования-мгту-им.-баумана-кафедра-иу5"><em>Лекции по курсу “Основы программирования” МГТУ им. Баумана кафедра ИУ5</em></h6>
+<h1 id="лекция-13.-работа-с-файлами-в-c">Лекция 13. Работа с файлами в C++</h1>
+<p><strong>Дисциплина:</strong> Основы программирования на C++<br>
+<strong>Продолжительность:</strong> 2 × 45 минут</p>
+<blockquote>
+<p><strong>Файл — это не принципиально другой способ работы с данными. Это другой источник или назначение потока</strong></p>
+</blockquote>
+<hr>
+<h1 id="план">План</h1>
+<h3 id="первая-часть">Первая часть</h3>
+<ol>
+<li><a href="#part1">Базовый ввод-вывод файлов</a>
+<ul>
+<li><a href="#part1.1">Открытие файла</a></li>
+<li><a href="#part1.2">Закрытие файла</a></li>
+</ul>
+</li>
+<li><a href="#part2">Чтение и запись текстовых файлов</a>
+<ul>
+<li><a href="#part2.1"><code>ofstream</code> — запись в файл</a></li>
+<li><a href="#part2.2">Буферизованный вывод</a></li>
+<li><a href="#part2.3"><code>ifstream</code> — чтение из файла</a></li>
+</ul>
+</li>
+</ol>
+<h3 id="вторая-часть">Вторая часть</h3>
+<ol start="3">
+<li><a href="#part3">Произвольный файловый ввод-вывод</a>
+<ul>
+<li><a href="#part3.1">Указатель файла</a></li>
+<li><a href="#part3.2">Произвольный доступ к файлу с помощью функций seekg() и seekp()</a></li>
+</ul>
+</li>
+<li><a href="#part4">Чтение и запись файла одновременно с использованием <code>fstream</code></a></li>
+</ol>
+<hr>
+<h1 id="первая-часть-1">Первая часть</h1>
+<h1 id="part1">1. Базовый ввод-вывод файлов</h1>
+<p>В C++ ввод-вывод файлов работает очень похоже на обычный ввод-вывод (с некоторыми незначительными дополнительными сложностями). В C++ существует 3 основных класса для работы с файловым вводом-выводом:</p>
+<ul>
+<li><code>ifstream</code> (производный от <code>istream</code>) - для чтения с файла;</li>
+<li><code>ofstream</code> (производный от <code>ostream</code>) - для записи в файл;</li>
+<li><code>fstream</code> (производный от <code>iostream</code>) - совмещает запись и чтение.</li>
+</ul>
+<p>Для работы с данными типа <code>wchar_t</code> для этих потоков определены двойники:</p>
+<ul>
+<li><code>wifstream</code></li>
+<li><code>wofstream</code></li>
+<li><code>wfstream</code></li>
+</ul>
+<p>Эти классы выполняют файловый ввод, вывод и ввод/вывод соответственно. Для использования классов файлового ввода-вывода необходимо подключить заголовочный файл <code>fstream</code>.</p>
+<p>В отличие от потоков <code>cout</code>, <code>cin</code>, <code>cerr</code> и <code>clog</code>, которые уже готовы к использованию, файловые потоки должны быть явно настроены программистом.</p>
+<h2 id="part1.1">Открытие файла</h2>
+<p>При операциях с файлом в начале необходимо открыть файл с помощью функции <code>open()</code>. Данная функция имеет две версии:</p>
+<ul>
+<li><strong>open(путь)</strong></li>
+<li><strong>open(путь, режим)</strong></li>
+</ul>
+<p>Для открытия файла в функцию необходимо передать путь к файлу в виде строки. И также можно указать режим открытия. Список доступных режимов открытия файла:</p>
+
+<table>
+<thead>
+<tr>
+<th align="left">Флаг режима</th>
+<th align="left">Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><strong><code>ios::in</code></strong></td>
+<td align="left">Файл открывается для ввода (чтения). Может быть установлен только для объекта <code>ifstream</code> или <code>fstream</code></td>
+</tr>
+<tr>
+<td align="left"><strong><code>ios::out</code></strong></td>
+<td align="left">Файл открывается для вывода (записи). При этом старые данные удаляются. Может быть установлен только для объекта <code>ofstream</code> или <code>fstream</code></td>
+</tr>
+<tr>
+<td align="left"><strong><code>ios::app</code></strong></td>
+<td align="left">Файл открывается для дозаписи. Старые данные не удаляются</td>
+</tr>
+<tr>
+<td align="left"><strong><code>ios::ate</code></strong></td>
+<td align="left">После открытия файла перемещает указатель в конец файла</td>
+</tr>
+<tr>
+<td align="left"><strong><code>ios::trunc</code></strong></td>
+<td align="left">Файл усекается при открытии. Может быть установлен, если также установлен режим <code>out</code></td>
+</tr>
+<tr>
+<td align="left"><strong><code>ios::binary</code></strong></td>
+<td align="left">Файл открывается в бинарном режиме</td>
+</tr>
+</tbody>
+</table><hr>
+<p>Если при открытии режим не указан, то по умолчанию для объектов:</p>
+<ul>
+<li><code>ofstream</code>    - применяется режим <code>ios::out</code>;</li>
+<li><code>ifstream</code>    - режим <code>ios::in</code>;</li>
+<li><code>fstream</code>     - совмещаются режимы <code>ios::out</code> и <code>ios::in</code>.</li>
+</ul>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>ofstream out<span class="token punctuation">;</span>          <span class="token comment">// поток для записи</span>
+out<span class="token punctuation">.</span><span class="token function">open</span><span class="token punctuation">(</span><span class="token string">"hello1.txt"</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// открываем файл для записи</span>
+
+std<span class="token operator">::</span>ofstream out2<span class="token punctuation">;</span>
+out2<span class="token punctuation">.</span><span class="token function">open</span><span class="token punctuation">(</span><span class="token string">"hello2.txt"</span><span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>app<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// открываем файл для дозаписи</span>
+
+std<span class="token operator">::</span>ofstream out3<span class="token punctuation">;</span>
+out3<span class="token punctuation">.</span><span class="token function">open</span><span class="token punctuation">(</span><span class="token string">"hello3.txt"</span><span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>out <span class="token operator">|</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>trunc<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// установка нескольких режимов</span>
+
+std<span class="token operator">::</span>ifstream in<span class="token punctuation">;</span>       <span class="token comment">// поток для чтения</span>
+in<span class="token punctuation">.</span><span class="token function">open</span><span class="token punctuation">(</span><span class="token string">"hello4.txt"</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// открываем файл для чтения</span>
+
+std<span class="token operator">::</span>fstream fs<span class="token punctuation">;</span>        <span class="token comment">// поток для чтения-записи</span>
+fs<span class="token punctuation">.</span><span class="token function">open</span><span class="token punctuation">(</span><span class="token string">"hello5.txt"</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// открываем файл для чтения-записи</span>
+</code></pre>
+<p>Однако, в принципе, необязательно использовать функцию <code>open()</code> для открытия файла. В качестве альтернативы можно также использовать конструктор объектов-потоков и передавать в них путь к файлу и режим открытия.</p>
+<p>При вызове конструктора, в который передан путь к файлу, данный файл будет автоматически открываться:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">    std<span class="token operator">::</span>ofstream <span class="token function">out</span><span class="token punctuation">(</span><span class="token string">"hello.txt"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>ifstream <span class="token function">in</span><span class="token punctuation">(</span><span class="token string">"hello.txt"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>fstream <span class="token function">fs</span><span class="token punctuation">(</span><span class="token string">"hello.txt"</span><span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>app<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<p>В данном случае предполагается, что файл <code>hello.txt</code> располагается в той же папке, где и файл программы.</p>
+<p>Вообще использование конструкторов для открытия потока является более предпочтительным, так как определение переменной, представляющей файловый поток, уже предполагает, что этот поток будет открыт для чтения или записи. А использование конструктора избавит от ситуации, когда мы забудем открыть поток, но при этом начнем его использовать.</p>
+<p>В процессе работы можно проверить, открыт ли файл с помощью функции <code>is_open()</code>. Если файл открыт, то она возвращает true:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">    std<span class="token operator">::</span>ifstream in<span class="token punctuation">;</span>       <span class="token comment">// поток для чтения</span>
+    in<span class="token punctuation">.</span><span class="token function">open</span><span class="token punctuation">(</span><span class="token string">"hello.txt"</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// открываем файл для чтения</span>
+    <span class="token comment">// если файл открыт</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>in<span class="token punctuation">)</span><span class="token punctuation">{</span>
+        std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"Ошибка: не удалось открыть файл hello.txt!\n"</span><span class="token punctuation">;</span>
+            <span class="token keyword">return</span> <span class="token number">1</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+</code></pre>
+<p>Файл может не открыться по следующим причинам:</p>
+<ul>
+<li>нет прав доступа;</li>
+<li>каталог не существует;</li>
+<li>указан некорректный путь;</li>
+<li>файл невозможно создать.</li>
+</ul>
+<h2 id="part1.2">Закрытие файла</h2>
+<p>После завершения работы с файлом его следует закрыть с помощью функции <code>close()</code>. Также стоит отметить, что при выходе объекта потока из области видимости, он удаляется, и у него автоматически вызывается функция <code>close()</code>.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;fstream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    std<span class="token operator">::</span>ofstream out<span class="token punctuation">;</span>          <span class="token comment">// поток для записи</span>
+    out<span class="token punctuation">.</span><span class="token function">open</span><span class="token punctuation">(</span><span class="token string">"hello.txt"</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// открываем файл для записи</span>
+    out<span class="token punctuation">.</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>            <span class="token comment">// закрываем файл</span>
+
+    std<span class="token operator">::</span>ifstream in<span class="token punctuation">;</span>       <span class="token comment">// поток для чтения</span>
+    in<span class="token punctuation">.</span><span class="token function">open</span><span class="token punctuation">(</span><span class="token string">"hello.txt"</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// открываем файл для чтения</span>
+    in<span class="token punctuation">.</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>             <span class="token comment">// закрываем файл</span>
+
+    std<span class="token operator">::</span>fstream fs<span class="token punctuation">;</span>        <span class="token comment">// поток для чтения-записи</span>
+    fs<span class="token punctuation">.</span><span class="token function">open</span><span class="token punctuation">(</span><span class="token string">"hello.txt"</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// открываем файл для чтения-записи</span>
+    fs<span class="token punctuation">.</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>             <span class="token comment">// закрываем файл</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<h1 id="part2">2. Чтение и запись текстовых файлов</h1>
+<p>Потоки для работы с текстовыми файлами представляют объекты, для которых не задан режим открытия ios::binary.</p>
+<h2 id="part2.1"><code>ofstream</code> — запись в файл</h2>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;fstream&gt;</span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+
+    std<span class="token operator">::</span>ofstream outf<span class="token punctuation">{</span> <span class="token string">"Sample.txt"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>outf<span class="token punctuation">)</span><span class="token punctuation">{</span>
+        std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"Ошибка: не удалось открыть файл Sample.txt для записи!\n"</span><span class="token punctuation">;</span>
+        <span class="token keyword">return</span> <span class="token number">1</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    outf <span class="token operator">&lt;&lt;</span> <span class="token string">"This is line 1\n"</span><span class="token punctuation">;</span>
+    outf <span class="token operator">&lt;&lt;</span> <span class="token string">"This is line 2\n"</span><span class="token punctuation">;</span>
+
+    outf<span class="token punctuation">.</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>В каталоге проекта, теперь можно увидеть файл с именем <code>Sample.txt</code>. Если откроете его в текстовом редакторе, в нём действительно содержится две строки.</p>
+<p>Также можно использовать функцию <code>put()</code> для записи одного символа в файл.</p>
+<p>Предполагается, что файл “Sample.txt” располагается в одной папке с файлом программы. Данный способ перезаписывает файл заново. Если надо дозаписать текст в конец файла, то для открытия файла нужно использовать режим ios::app:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">    std<span class="token operator">::</span>ofstream <span class="token function">outf</span><span class="token punctuation">(</span><span class="token string">"Sample.txt"</span><span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>app<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>outf<span class="token punctuation">)</span><span class="token punctuation">{</span>
+        outf <span class="token operator">&lt;&lt;</span> <span class="token string">"Welcome to C++"</span> <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>endl<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    outf<span class="token punctuation">.</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<h2 id="part2.2">Буферизованный вывод</h2>
+<p>В C++ вывод может быть буферизован. Это означает, что всё, что выводится в файловый поток, может не записываться на диск немедленно. Вместо этого несколько операций вывода могут быть объединены в пакет и обработаны вместе. Это делается в основном по соображениям производительности. Когда буфер записывается на диск, это называется очисткой буфера. Один из способов вызвать очистку буфера — закрыть файл: содержимое буфера будет записано на диск, а затем файл будет закрыт.</p>
+<p>Буферизация обычно не представляет проблемы, но в определенных обстоятельствах она может вызвать сложности для неопытных пользователей. Главная причина в этом случае — когда в буфере есть данные, а затем программа немедленно завершается (либо аварийно завершаясь, либо вызывая метод exit()). В таких случаях деструкторы классов файловых потоков не выполняются, а это значит, что файлы никогда не закрываются, а значит, и буферы никогда не очищаются. В этом случае данные из буфера не записываются на диск и теряются навсегда. Именно поэтому всегда рекомендуется явно закрывать все открытые файлы перед вызовом метода exit().</p>
+<p>Можно вручную очистить буфер, используя функцию <code>ostream::flush()</code> или отправив <code>std::flush</code> в выходной поток. Любой из этих методов может быть полезен для обеспечения немедленной записи содержимого буфера на диск в случае сбоя программы.</p>
+<p>Интересно отметить, что <code>std::endl;</code> также выполняет сброс буфера. Следовательно, чрезмерное использование <code>std::endl</code> (вызывающее ненужные сбросы буфера) может негативно сказаться на производительности при буферизованном вводе-выводе, где сброс буфера является дорогостоящей операцией (например, при записи в файл). По этой причине программисты, заботящиеся о производительности, часто используют <code>'\n'</code> вместо <code>std::endl</code> для вставки символа новой строки в поток вывода, чтобы избежать ненужного сброса буфера.</p>
+<blockquote>
+<p><em>Из-за особенностей архитектуры <code>fstream</code>, использование <code>std::ios::in</code> может привести к ошибке, если открываемый файл не существует. Если вам необходимо создать новый файл с помощью <code>fstream</code>, используйте только режим <code>std::ios::out</code>.</em></p>
+</blockquote>
+<h2 id="part2.3"><code>ifstream</code> — чтение из файла</h2>
+<p>При попытке чтения после достижения конца файла (<strong>EOF</strong>) поток <code>ifstream</code> переходит в состояние ошибки и при проверке в условии (<code>while (inf)</code>) преобразуется в <code>false</code> (<code>0</code>).</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;fstream&gt;</span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    std<span class="token operator">::</span>ifstream inf<span class="token punctuation">{</span> <span class="token string">"Sample.txt"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>inf<span class="token punctuation">)</span><span class="token punctuation">{</span>
+        std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"Ошибка: не удалось открыть файл Sample.txt для чтения!\n"</span><span class="token punctuation">;</span>
+        <span class="token keyword">return</span> <span class="token number">1</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">char</span> strInput<span class="token punctuation">[</span><span class="token number">100</span><span class="token punctuation">]</span><span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">while</span> <span class="token punctuation">(</span>inf <span class="token operator">&gt;&gt;</span> strInput<span class="token punctuation">)</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> strInput <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+
+<span class="token punctuation">}</span>
+</code></pre>
+<p>В результате получается следующее:</p>
+<pre class=" language-text"><code class="prism  language-text">This
+is
+line
+1
+This
+is
+line
+2
+Welcome to C++
+</code></pre>
+<p>Оператор извлечения прерывается при пробеле. Чтобы прочитать целые строки, надо использовать функцию <code>getline()</code>.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;fstream&gt;</span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    std<span class="token operator">::</span>ifstream inf<span class="token punctuation">{</span> <span class="token string">"Sample.txt"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>inf<span class="token punctuation">)</span><span class="token punctuation">{</span>
+        std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"Ошибка: не удалось открыть файл Sample.txt для чтения!\n"</span><span class="token punctuation">;</span>
+        <span class="token keyword">return</span> <span class="token number">1</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">char</span> strInput<span class="token punctuation">[</span><span class="token number">100</span><span class="token punctuation">]</span><span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">while</span> <span class="token punctuation">(</span>inf<span class="token punctuation">.</span><span class="token function">getline</span><span class="token punctuation">(</span>strInput<span class="token punctuation">,</span> <span class="token number">100</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> strInput <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+
+<span class="token punctuation">}</span>
+</code></pre>
+<p>В результате получается следующее:</p>
+<pre class=" language-text"><code class="prism  language-text">This is line 1
+This is line 2
+Welcome to C++
+</code></pre>
+<hr>
+<p>перерыв</p>
+<hr>
+<h1 id="вторая-часть-1">Вторая часть</h1>
+<h1 id="part3">3. Произвольный файловый ввод-вывод</h1>
+<h2 id="part3.1">Указатель файла</h2>
+<p>Каждый класс файлового потока содержит указатель на файл, который используется для отслеживания текущей позиции чтения/записи внутри файла. Когда что-либо читается из файла или записывается в него, чтение/запись происходит в текущем местоположении указателя на файл. По умолчанию, при открытии файла для чтения или записи указатель на файл устанавливается в начало файла. Однако, если файл открывается в режиме добавления, указатель на файл перемещается в конец файла, чтобы запись не перезаписывала текущее содержимое файла.</p>
+<h2 id="part3.2">Произвольный доступ к файлу с помощью функций seekg() и seekp()</h2>
+<p>До сих пор все обращения к файлу были последовательными — то есть чтение или запись содержимого файла осуществлялась по порядку. Однако возможен и произвольный доступ к файлу — то есть, можно переходить к различным точкам файла, чтобы прочитать его содержимое. Это может быть полезно, когда файл полон записей, и вы хотите получить доступ к конкретной записи. Вместо того чтобы читать все записи, пока не дойдете до нужной, вы можете сразу перейти к нужной записи.</p>
+<p>Произвольный доступ к файлу осуществляется путем манипулирования указателем файла с помощью функций <code>seekg()</code> (для ввода (<strong>g</strong>et)) и <code>seekp()</code> (для вывода (<strong>p</strong>rint)). Для некоторых типов потоков функции <code>seekg()</code> (изменение позиции чтения) и <code>seekp()</code> (изменение позиции записи) работают независимо — однако в файловых потоках позиции чтения и записи всегда совпадают, поэтому <code>seekg</code> и <code>seekp</code> можно использовать взаимозаменяемо.</p>
+<p>Функции <code>seekg()</code> и <code>seekp()</code> принимают два параметра. Первый параметр — это смещение, определяющее, на сколько байт нужно переместить указатель файла. Второй параметр — это флаг <code>ios</code>, указывающий, от какого значения должно отходить значение параметра <code>offset</code>.</p>
+
+<table>
+<thead>
+<tr>
+<th align="left">Флаг позиционирования <code>ios</code></th>
+<th align="left">Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><strong><code>ios::beg</code></strong></td>
+<td align="left">Смещение отсчитывается относительно начала файла (по умолчанию).</td>
+</tr>
+<tr>
+<td align="left"><strong><code>ios::cur</code></strong></td>
+<td align="left">Смещение отсчитывается относительно текущей позиции указателя файла.</td>
+</tr>
+<tr>
+<td align="left"><strong><code>ios::end</code></strong></td>
+<td align="left">Смещение отсчитывается относительно конца файла.</td>
+</tr>
+</tbody>
+</table><p>Положительное смещение означает перемещение указателя файла к концу файла, а отрицательное смещение — перемещение указателя файла к началу файла.</p>
+<p>Вот несколько примеров:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">inf<span class="token punctuation">.</span><span class="token function">seekg</span><span class="token punctuation">(</span><span class="token number">14</span><span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>cur<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// сместиться вперёд на 14 байт</span>
+inf<span class="token punctuation">.</span><span class="token function">seekg</span><span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">18</span><span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>cur<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// сместиться назад на 18 байт</span>
+inf<span class="token punctuation">.</span><span class="token function">seekg</span><span class="token punctuation">(</span><span class="token number">22</span><span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>beg<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// перейти к 22-му байту в файле</span>
+inf<span class="token punctuation">.</span><span class="token function">seekg</span><span class="token punctuation">(</span><span class="token number">24</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// перейти к 24-му байту в файле</span>
+inf<span class="token punctuation">.</span><span class="token function">seekg</span><span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">28</span><span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>end<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// перейти к 28-му байту от конца файла</span>
+</code></pre>
+<p>Перейти к началу или концу файла очень просто:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">inf<span class="token punctuation">.</span><span class="token function">seekg</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>beg<span class="token punctuation">)</span><span class="token punctuation">;</span>
+inf<span class="token punctuation">.</span><span class="token function">seekg</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>end<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<blockquote>
+<p><strong>Предупреждение</strong><br>
+<em>При перемещении курсора в текстовом файле в место, отличное от начала файла, может возникнуть непредвиденная ситуация.</em></p>
+<p><em>В программировании символ новой строки (’\n’) фактически является абстракцией.</em></p>
+<p><em>В <code>Windows</code> символ новой строки представляется в виде последовательно расположенных символов <strong>CR</strong> (возврат каретки) и <strong>LF</strong> (перевод строки) (таким образом, занимая 2 байта памяти).</em></p>
+<p><em>В <code>Unix</code> символ новой строки представляется как символ LF (перевод строки) (следовательно, он занимает 1 байт памяти).</em></p>
+<p><em>Перемещение за символ новой строки в любом направлении занимает различное количество байтов в зависимости от способа кодирования файла, а это значит, что результаты будут различаться в зависимости от используемой кодировки.</em></p>
+<p><em>Кроме того, в некоторых операционных системах файлы могут быть дополнены нулевыми байтами в конце (байтами со значением 0). Перемещение к концу файла (или к смещению от конца файла) даст другие результаты для таких файлов.</em></p>
+</blockquote>
+<h3 id="пример-с-использованием-функции-seekg">Пример с использованием функции <code>seekg()</code></h3>
+<p>Файл <code>Sample.txt</code></p>
+<pre class=" language-text"><code class="prism  language-text">This is line 1
+This is line 2
+This is line 3
+This is line 4
+</code></pre>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;fstream&gt;</span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    std<span class="token operator">::</span>ifstream inf<span class="token punctuation">{</span> <span class="token string">"Sample.txt"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>inf<span class="token punctuation">)</span><span class="token punctuation">{</span>
+        std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"Ошибка: не удалось открыть файл Sample.txt для чтения!!\n"</span><span class="token punctuation">;</span>
+        <span class="token keyword">return</span> <span class="token number">1</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">char</span> strData<span class="token punctuation">[</span><span class="token number">100</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+
+    inf<span class="token punctuation">.</span><span class="token function">seekg</span><span class="token punctuation">(</span><span class="token number">5</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// перейти к 5-му символу</span>
+    <span class="token comment">// Считать остаток строки и вывести его, перейдя ко 2-й строке</span>
+    inf<span class="token punctuation">.</span><span class="token function">getline</span><span class="token punctuation">(</span>strData<span class="token punctuation">,</span> <span class="token number">100</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> strData <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    inf<span class="token punctuation">.</span><span class="token function">seekg</span><span class="token punctuation">(</span><span class="token number">8</span><span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>cur<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// сместиться ещё на 8 байт вперёд по файлу</span>
+    <span class="token comment">// Считать остаток строки и вывести его</span>
+    inf<span class="token punctuation">.</span><span class="token function">getline</span><span class="token punctuation">(</span>strData<span class="token punctuation">,</span> <span class="token number">100</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> strData <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    inf<span class="token punctuation">.</span><span class="token function">seekg</span><span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">14</span><span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>end<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// перейти на 14 байт назад от конца файла</span>
+    <span class="token comment">// Считать остаток строки и вывести его</span>
+    inf<span class="token punctuation">.</span><span class="token function">getline</span><span class="token punctuation">(</span>strData<span class="token punctuation">,</span> <span class="token number">100</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// неопределённое поведение</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> strData <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>В результате получается следующее:</p>
+<pre class=" language-text"><code class="prism  language-text">line 1
+line 2
+This line 4.
+</code></pre>
+<p>В зависимости от способа кодирования вашего файла, результат для третьей строки может отличаться.</p>
+<p>Функции <code>seekg()</code> и <code>seekp()</code> лучше использовать для бинарных файлов. Вы можете открыть указанный выше файл в бинарном режиме следующим образом:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>ifstream inf <span class="token punctuation">{</span><span class="token string">"Sample.txt"</span><span class="token punctuation">,</span> std<span class="token operator">::</span>ifstream<span class="token operator">::</span>binary<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Две другие полезные функции — <code>tellg()</code> и <code>tellp()</code>, которые возвращают абсолютную позицию указателя файла. Это можно использовать для определения размера файла:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">    std<span class="token operator">::</span>ifstream inf <span class="token punctuation">{</span><span class="token string">"Sample.txt"</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    inf<span class="token punctuation">.</span><span class="token function">seekg</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>end<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// перейти в конец файла</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> inf<span class="token punctuation">.</span><span class="token function">tellg</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<p>На экране:</p>
+<pre class=" language-text"><code class="prism  language-text">60    // зависит от архитектуры компьютера и ОС
+</code></pre>
+<p>Это и есть длина файла <code>sample.txt</code> в байтах (при условии, что после последней строки стоит символ новой строки).</p>
+<h1 id="part4">4. Чтение и запись файла одновременно с использованием <code>fstream</code></h1>
+<p>Класс <code>fstream</code> способен одновременно читать и записывать файл — почти! Главное ограничение здесь в том, что произвольное переключение между чтением и записью невозможно. После завершения операции чтения или записи единственный способ переключиться между ними — это выполнить операцию, изменяющую позицию в файле (например, перемещение указателя). Если вам не нужно перемещать указатель файла (потому что он уже находится в нужном месте), вы всегда можете переместить указатель в текущую позицию:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp">    std<span class="token operator">::</span>fstream iofile <span class="token punctuation">{</span><span class="token string">"123.txt"</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    iofile<span class="token punctuation">.</span><span class="token function">seekg</span><span class="token punctuation">(</span>iofile<span class="token punctuation">.</span><span class="token function">tellg</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>beg<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// перейти к текущей позиции в файле</span>
+
+</code></pre>
+<p>Если этого не сделать, может произойти множество странных и невероятных вещей.</p>
+<blockquote>
+<p><strong>Предупреждение</strong>:<br>
+<em>Хотя может показаться, что это <code>iofile.seekg(0, std::ios::cur)</code> тоже сработает, некоторые компиляторы могут оптимизировать и проигнорировать этот вызов (так как смещение равно нулю).</em></p>
+<p><em>Ещё один нюанс: в отличие от <code>ifstream</code>, где могли бы указать <code>while (inf)</code>, чтобы проверить, осталось ли что-то для чтения, с <code>fstream</code> это не сработает.</em></p>
+</blockquote>
+<p>Рассмотрим пример ввода-вывода файлов с использованием <code>fstream</code>. Напишем программу, которая открывает файл, читает его содержимое и заменяет все найденные гласные символы на символ ‘#’.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;fstream&gt;</span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;string&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    std<span class="token operator">::</span>fstream iofile<span class="token punctuation">{</span> <span class="token string">"Sample.txt"</span><span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>in <span class="token operator">|</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>out <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>iofile<span class="token punctuation">)</span><span class="token punctuation">{</span>
+
+        std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"Ошибка: не удалось открыть файл Sample.txt!\n"</span><span class="token punctuation">;</span>
+        <span class="token keyword">return</span> <span class="token number">1</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">char</span> chChar<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">while</span> <span class="token punctuation">(</span>iofile<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>chChar<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+        <span class="token keyword">switch</span> <span class="token punctuation">(</span>chChar<span class="token punctuation">)</span><span class="token punctuation">{</span>
+            <span class="token keyword">case</span> <span class="token string">'a'</span><span class="token operator">:</span>
+            <span class="token keyword">case</span> <span class="token string">'e'</span><span class="token operator">:</span>
+            <span class="token keyword">case</span> <span class="token string">'i'</span><span class="token operator">:</span>
+            <span class="token keyword">case</span> <span class="token string">'o'</span><span class="token operator">:</span>
+            <span class="token keyword">case</span> <span class="token string">'u'</span><span class="token operator">:</span>
+            <span class="token keyword">case</span> <span class="token string">'A'</span><span class="token operator">:</span>
+            <span class="token keyword">case</span> <span class="token string">'E'</span><span class="token operator">:</span>
+            <span class="token keyword">case</span> <span class="token string">'I'</span><span class="token operator">:</span>
+            <span class="token keyword">case</span> <span class="token string">'O'</span><span class="token operator">:</span>
+            <span class="token keyword">case</span> <span class="token string">'U'</span><span class="token operator">:</span>
+
+                <span class="token comment">// Вернуться на один символ назад</span>
+                iofile<span class="token punctuation">.</span><span class="token function">seekg</span><span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>cur<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+                <span class="token comment">// запишем символ # поверх гласной буквы</span>
+                iofile <span class="token operator">&lt;&lt;</span> <span class="token string">'#'</span><span class="token punctuation">;</span>
+
+                <span class="token comment">// Теперь нужно вернуться в режим чтения, чтобы следующий вызов</span>
+                <span class="token comment">// функции get() отработал корректно. Вызываем seekg() для текущей</span>
+                <span class="token comment">// позиции, так как нам не нужно смещать указатель файла.</span>
+                iofile<span class="token punctuation">.</span><span class="token function">seekg</span><span class="token punctuation">(</span>iofile<span class="token punctuation">.</span><span class="token function">tellg</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> std<span class="token operator">::</span>ios<span class="token operator">::</span>beg<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+                <span class="token keyword">break</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>После запуска указанной выше программы наш файл Sample.txt будет выглядеть следующим образом:</p>
+<pre class=" language-text"><code class="prism  language-text">Th#s #sl#n# 1
+Th#s #sl#n# 2
+Th#s #sl#n# 3
+Th#s #sl#n# 4
+</code></pre>
+<h3 id="другие-полезные-функции-работы-с-файлами">Другие полезные функции работы с файлами</h3>
+<p>Для удаления файла просто воспользуйтесь функцией <code>remove()</code>.</p>
+<p>Кроме того, функция <code>is_open()</code> вернет <code>true</code>, если поток в данный момент открыт, и <code>false</code> в противном случае.</p>
+<blockquote>
+<p><strong>Предупреждение</strong> <em>о записи указателей на диск.</em></p>
+<p><em>Хотя потоковая передача переменных в файл довольно проста, ситуация усложняется при работе с указателями. Помните, что указатель просто хранит адрес переменной, на которую он указывает. Хотя чтение и запись адресов на диск возможны, это крайне опасно. Это связано с тем, что адрес переменной может меняться от выполнения к выполнению. Следовательно, хотя переменная могла находиться по адресу <code>0x0012FF7C</code>, когда вы записали этот адрес на диск, она может перестать там находиться, когда вы прочитаете этот адрес обратно!</em></p>
+</blockquote>
+<p>Например, предположим, у вас есть целое число с именем <code>nValue</code>, расположенное по адресу <code>0x0012FF7C</code>. Вы присвоили <code>nValue</code> значение <code>5</code>. Вы также объявили указатель с именем <code>*pnValue</code>, указывающий на <code>nValue</code>. <code>pnValue</code> хранит адрес <code>nValue</code> — <code>0x0012FF7C</code>. Вы хотите сохранить эти данные на будущее, поэтому записываете значение <code>5</code> и адрес <code>0x0012FF7C</code> на диск.</p>
+<p>Через несколько недель вы снова запускаете программу и считываете эти значения с диска. Вы считываете значение <code>5</code> в другую переменную с именем <code>nValue</code>, которая находится по адресу <code>0x0012FF78</code>. Вы считываете адрес <code>0x0012FF7C</code> в новый указатель с именем *pnValue. Поскольку pnValue теперь указывает на <code>0x0012FF7C</code>, когда nValue находится по адресу <code>0x0012FF78</code>, pnValue больше не указывает на <code>nValue</code>, и попытка доступа к <code>pnValue</code> приведет к проблемам.</p>
+<blockquote>
+<p><strong>Предупреждение</strong><br>
+<em>Не записывайте адреса памяти в файлы. Переменные, которые изначально находились по этим адресам, могут оказаться по другим адресам при чтении их значений с диска, и адреса станут недействительными.</em></p>
+</blockquote>
+</div>
+</body>
+
+</html>
