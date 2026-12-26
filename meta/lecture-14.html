@@ -1,0 +1,867 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>lecture-14</title>
+  <link rel="stylesheet" href="https://stackedit.io/style.css" />
+</head>
+
+<body class="stackedit">
+  <div class="stackedit__html"><h6 id="лекции-по-курсу-основы-программирования-мгту-им.-баумана-кафедра-иу5"><em>Лекции по курсу “Основы программирования” МГТУ им. Баумана кафедра ИУ5</em></h6>
+<h1 id="лекция-14.-обработка-ошибок-и-исключения-в-c">Лекция 14. Обработка ошибок и исключения в C++</h1>
+<p><strong>Дисциплина:</strong> Основы программирования на C++<br>
+<strong>Продолжительность:</strong> 2 × 45 минут</p>
+<blockquote>
+<p><strong>модель обработки ошибок</strong></p>
+</blockquote>
+<h1 id="план">План</h1>
+<h3 id="первая-часть">Первая часть</h3>
+<ol>
+<li><a href="#part1">Обработка ошибок, cerr и exit()</a>
+<ul>
+<li><a href="#part1.1">Синтаксические ошибки</a></li>
+<li><a href="#part1.2">Семантические ошибки</a></li>
+<li><a href="#part1.3">Определение ложных предположений</a></li>
+<li><a href="#part1.4">Обработка ложных предположений</a></li>
+</ul>
+</li>
+<li><a href="#part2"><code>assert</code> и <code>static_assert</code></a></li>
+<li><a href="#part3"><code>NDEBUG</code></a></li>
+<li><a href="#part4"><code>static_assert</code></a></li>
+<li><a href="#part5">Когда коды возврата не работают</a></li>
+<li><a href="#part6">Базовая обработка исключений</a>
+<ul>
+<li><a href="#part6.1">Генерация исключений</a></li>
+<li><a href="#part6.2">Поиск исключений</a></li>
+<li><a href="#part6.3">Обработка исключений</a></li>
+<li><a href="#part6.4">Использование throw, try и catch вместе</a></li>
+<li><a href="#part6.5">Краткий обзор обработки исключений</a></li>
+<li><a href="#part6.6">Исключения обрабатываются немедленно</a></li>
+<li><a href="#part6.7">Что обычно делают блоки catch?</a></li>
+</ul>
+</li>
+</ol>
+<h3 id="вторая-часть">Вторая часть</h3>
+<ol start="7">
+<li><a href="#part7">Генерация исключений за пределами блока <code>try</code></a></li>
+<li><a href="#part8">Обработка исключений и раскручивание стека (<em>stack unwinding</em>)</a></li>
+<li><a href="#part9">Необработанные исключения и обработчики универсальных исключений</a>
+<ul>
+<li><a href="#part9.1">Необработанные исключения</a></li>
+<li><a href="#part9.2">Универсальный обработчик <code>catch-all</code></a></li>
+<li><a href="#part9.3">Использование универсального обработчика <code>catch-all</code> для обертывания функции <code>main()</code></a></li>
+<li><a href="#part9.4">Отладка необработанных исключений</a></li>
+</ul>
+</li>
+<li><a href="#part10">Заключение</a></li>
+</ol>
+<hr>
+<h1 id="первая-часть-1">Первая часть</h1>
+<h1 id="part1">1. Обработка ошибок, cerr и exit()</h1>
+<p>При написании программ возникновение ошибок почти неизбежно. Ошибки в языке C++ делятся на две категории: <strong>синтаксические</strong> и <strong>семантические</strong>.</p>
+<h2 id="part1.1">Синтаксические ошибки</h2>
+<p>Синтаксическая ошибка возникает при нарушении правил грамматики языка C++.</p>
+<pre class=" language-text"><code class="prism  language-text">если 7 не равно 8, то пишем "not equal";
+</code></pre>
+<p>Хотя этот оператор понятен людям, компьютер не сможет его корректно обработать. В соответствии с правилами грамматики языка C++, корректно будет:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token number">7</span> <span class="token operator">!=</span> <span class="token number">8</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"not equal"</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Синтаксические ошибки почти всегда улавливаются компилятором и их обычно легко исправить. Следовательно, о них слишком беспокоиться не стоит.</p>
+<h2 id="part1.2">Семантические ошибки</h2>
+<p>Семантическая (или <em>“смысловая”</em>) ошибка возникает, когда код синтаксически правильный, но выполняет не то, что нужно программисту. Например:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">int</span> count<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span> count <span class="token operator">&lt;=</span> <span class="token number">4</span><span class="token punctuation">;</span> <span class="token operator">++</span>count<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> count <span class="token operator">&lt;&lt;</span> <span class="token string">' '</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Возможно, программист хотел, чтобы вывелось 0 1 2 3, но на самом деле выведется 0 1 2 3 4.</p>
+<p>Семантические ошибки не улавливаются компилятором и могут иметь разное влияние: некоторые могут вообще не отображаться, что приведет к неверным результатам, к повреждению данных или вообще к сбою программы. Поэтому о семантических ошибках беспокоиться уже придется.</p>
+<p>Они могут возникать несколькими способами. Одной из наиболее распространенных семантических ошибок является <strong>логическая ошибка</strong>. Логическая ошибка возникает, когда программист неправильно программирует логику выполнения кода. Например, вышеприведенный фрагмент кода имеет логическую ошибку. Вот еще один пример:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">if</span> <span class="token punctuation">(</span>x <span class="token operator">&gt;=</span> <span class="token number">4</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"x больше, чем 4"</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Что произойдет, если <code>x</code> будет равен <code>4</code>? Условие выполнится как <code>true</code>, а программа выведет <code>x больше, чем 4</code>. Логические ошибки иногда бывает довольно-таки трудно обнаружить.</p>
+<p>Другой распространенной семантической ошибкой является ложное предположение. <em>Ложное предположение</em> возникает, когда программист предполагает, что что-то будет истинным или ложным, а оказывается наоборот. Например:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">const</span> <span class="token keyword">char</span><span class="token operator">*</span> hello<span class="token punctuation">{</span><span class="token string">"Hello, world!"</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Введите индекс: "</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span> index<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+std<span class="token operator">::</span>cin <span class="token operator">&gt;&gt;</span> index<span class="token punctuation">;</span>
+
+std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Letter #"</span> <span class="token operator">&lt;&lt;</span> index <span class="token operator">&lt;&lt;</span> <span class="token string">" is "</span> <span class="token operator">&lt;&lt;</span> hello<span class="token punctuation">[</span>index<span class="token punctuation">]</span> <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>endl<span class="token punctuation">;</span>
+</code></pre>
+<p>Заметили потенциальную проблему здесь? Предполагается, что пользователь введет значение между <code>0</code> и длиной строки <code>Hello, world!</code>. Если же пользователь введет отрицательное число или число, которое больше длины указанной строки, то <code>index</code> окажется за пределами диапазона массива. В этом случае, поскольку мы просто выводим значение по индексу, результатом будет вывод мусора (при условии, что пользователь введет число вне диапазона). Но в других случаях ложное предположение может привести и к изменениям значений переменных, и к сбою в программе.</p>
+<p><strong>Безопасное программирование</strong> — это методика разработки программ, которая включает анализ областей, где могут быть допущены ложные предположения, и написание кода, который обнаруживает и обрабатывает любой случай такого нарушения, чтобы свести к минимуму риск возникновения сбоя или повреждения программы.</p>
+<h2 id="part1.3">Определение ложных предположений</h2>
+<p>Оказывается, возможно найти почти все предположения, которые необходимо проверить в одном из следующих трех мест:</p>
+<ul>
+<li>При вызове функции, когда вызывающая функция может передать некорректные или семантически бессмысленные аргументы.</li>
+<li>При возврате значения функцией, когда возвращаемое значение может быть индикатором выполнения (произошла ли ошибка или нет).</li>
+<li>При обработке данных ввода (либо от пользователя, либо из файла), когда эти данные могут быть не того типа, что нужно.</li>
+</ul>
+<p>Поэтому, придерживаясь безопасного программирования, нужно следовать следующим 3-м правилам:</p>
+<ul>
+<li>В каждой функции убедитесь, что все параметры имеют соответствующие значения.</li>
+<li>После возврата функцией значения, проверьте возвращаемое значение (если оно есть) и любые другие механизмы сообщения об ошибках на предмет того, произошла ли ошибка.</li>
+<li>Проверяйте данные ввода на соответствие ожидаемому типу данных и его диапазону.</li>
+</ul>
+<p>Рассмотрим примеры проблем:</p>
+<ul>
+<li><em>Проблема 1</em>: При вызове функции вызывающая функция может передать некорректные или семантически бессмысленные аргументы:</li>
+</ul>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">void</span> <span class="token function">printString</span><span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token keyword">char</span> <span class="token operator">*</span>name<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> name<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Можете определить потенциальную проблему здесь? Дело в том, что вызывающая функция может передать нулевой указатель вместо допустимой строки C-style. Если это произойдет, то в программе будет сбой. Вот как правильно (с проверкой параметра функции на то, не является ли он нулевым):</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">void</span> <span class="token function">printString</span><span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token keyword">char</span> <span class="token operator">*</span>name<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>name<span class="token punctuation">)</span><span class="token punctuation">{</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> name<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<ul>
+<li><em>Проблема 2</em>: Возвращаемое значение может указывать на возникшую ошибку:</li>
+</ul>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">char</span> hello<span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token punctuation">{</span><span class="token string">"Hello, world!"</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Введите букву: "</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">char</span> ch<span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cin <span class="token operator">&gt;&gt;</span> ch<span class="token punctuation">;</span>
+
+    <span class="token keyword">int</span> index<span class="token punctuation">{</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> i<span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">char</span> c <span class="token operator">:</span> hello<span class="token punctuation">)</span><span class="token punctuation">{</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>c <span class="token operator">==</span> ch<span class="token punctuation">)</span><span class="token punctuation">{</span>
+            index <span class="token operator">=</span> i<span class="token punctuation">;</span>
+            <span class="token keyword">break</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+        <span class="token operator">++</span>i<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Индекс символа "</span> <span class="token operator">&lt;&lt;</span> ch <span class="token operator">&lt;&lt;</span> <span class="token string">": "</span> <span class="token operator">&lt;&lt;</span> index <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Можете определить потенциальную проблему здесь? Пользователь может ввести символ, который не находится в строке <code>hello</code>. Если это произойдет, то индекс <code>-1</code>, который и выведется. Правильно:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">char</span> hello<span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token punctuation">{</span><span class="token string">"Hello, world!"</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Введите букву: "</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">char</span> ch<span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cin <span class="token operator">&gt;&gt;</span> ch<span class="token punctuation">;</span>
+
+    <span class="token keyword">int</span> index<span class="token punctuation">{</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> i<span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">char</span> c <span class="token operator">:</span> hello<span class="token punctuation">)</span><span class="token punctuation">{</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>c <span class="token operator">==</span> ch<span class="token punctuation">)</span><span class="token punctuation">{</span>
+            index <span class="token operator">=</span> i<span class="token punctuation">;</span>
+            <span class="token keyword">break</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+        <span class="token operator">++</span>i<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>index <span class="token operator">!=</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> ch <span class="token operator">&lt;&lt;</span> <span class="token string">" найденный индекс "</span> <span class="token operator">&lt;&lt;</span> index <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">else</span> <span class="token punctuation">{</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> ch <span class="token operator">&lt;&lt;</span> <span class="token string">" не найдено"</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<ul>
+<li><em>Проблема</em> 3: При обработке данных ввода (либо от пользователя, либо из файла), эти данные могут быть не того типа и диапазона, что нужно. Разберем программу из предыдущего примера, код которой позволяет проиллюстрировать ситуацию с обработкой ввода:</li>
+</ul>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">char</span> hello<span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token punctuation">{</span><span class="token string">"Hello, world!"</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Введите индекс: "</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">int</span> index<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cin <span class="token operator">&gt;&gt;</span> index<span class="token punctuation">;</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"&lt;Буква №&gt; "</span> <span class="token operator">&lt;&lt;</span> index <span class="token operator">&lt;&lt;</span> <span class="token string">" - "</span> <span class="token operator">&lt;&lt;</span> hello <span class="token punctuation">[</span>index<span class="token punctuation">]</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Вот как правильно (с проверкой пользовательского ввода):</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;cstring&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">char</span> hello<span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token punctuation">{</span><span class="token string">"Hello, world!"</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> index<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">while</span> <span class="token punctuation">(</span> index <span class="token operator">&lt;</span> <span class="token number">0</span> <span class="token operator">||</span> index <span class="token operator">&gt;=</span> std<span class="token operator">::</span><span class="token function">strlen</span><span class="token punctuation">(</span>hello<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Введите индекс: "</span><span class="token punctuation">;</span>
+        std<span class="token operator">::</span>cin <span class="token operator">&gt;&gt;</span> index<span class="token punctuation">;</span>
+
+        <span class="token comment">// Обрабатываем случай, когда пользователь ввел нецелочисленное значение</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>std<span class="token operator">::</span>cin<span class="token punctuation">.</span><span class="token function">fail</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">{</span> <span class="token comment">// обрабатываем случай, когда пользователь ввел значение вне диапазона</span>
+            std<span class="token operator">::</span>cin<span class="token punctuation">.</span><span class="token function">clear</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+            std<span class="token operator">::</span>cin<span class="token punctuation">.</span><span class="token function">ignore</span><span class="token punctuation">(</span><span class="token number">32767</span><span class="token punctuation">,</span> <span class="token string">'\n'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+            index <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">;</span> <span class="token comment">// убеждаемся, что index имеет недопустимое значение, чтобы цикл продолжался</span>
+        <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"&lt;Буква №&gt; "</span> <span class="token operator">&lt;&lt;</span> index <span class="token operator">&lt;&lt;</span> <span class="token string">" - "</span> <span class="token operator">&lt;&lt;</span> hello <span class="token punctuation">[</span>index<span class="token punctuation">]</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Обратите внимание, здесь проверка двухуровневая:</p>
+<ul>
+<li>Во-первых, необходимо убедиться, что пользователь введет значение нужного типа данных.</li>
+<li>Во-вторых, это значение должно находиться в диапазоне массива.</li>
+</ul>
+<h2 id="part1.4">Обработка ложных предположений</h2>
+<p>Одного универсального способа исправления всех ошибок нет, всё зависит от характера проблемы.</p>
+<p>Но все же есть несколько способов обработки ложных предположений:</p>
+<ul>
+<li><em>Способ</em> 1: Пропустите код, который зависит напрямую от правильности предположения:</li>
+</ul>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">void</span> <span class="token function">printString</span><span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token keyword">char</span><span class="token operator">*</span> str<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token comment">// Выводим str только при условии, что он не нулевой</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>str<span class="token punctuation">)</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> str<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Если <code>str</code> окажется <code>NULL</code>, то ничего не будет выводиться. Код, который напрямую зависит от значения <code>str</code> пропускается. Это хороший вариант, если пропущенный блок не является критическим и не влияет на логику программы. Основной недостаток при этом заключается в том, что вызывающая функция или пользователь не имеет возможности определить, что что-то пошло не так.</p>
+<ul>
+<li><em>Способ</em> 2: Из функции возвращают код ошибки обратно в вызывающую функцию и вызывающая функция может обработать эту ошибку:</li>
+</ul>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">int</span> <span class="token function">getArrayValue</span><span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token keyword">char</span><span class="token operator">*</span> array<span class="token punctuation">,</span> <span class="token keyword">int</span> index<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>index <span class="token operator">&lt;</span> <span class="token number">0</span> <span class="token operator">||</span> index <span class="token operator">&gt;=</span> std<span class="token operator">::</span><span class="token function">strlen</span><span class="token punctuation">(</span>array<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+       <span class="token keyword">return</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">;</span> <span class="token comment">// возвращаем код ошибки обратно в вызывающую функцию</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">return</span> array<span class="token punctuation">[</span>index<span class="token punctuation">]</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Функция возвратит <code>-1</code>, если вызывающая функция передаст некорректный <code>index</code>. Возврат перечислителя в качестве кода ошибки будет еще лучшим вариантом.</p>
+<ul>
+<li><em>Способ</em> 3: Если нужно немедленно завершить программу, то лучше использовать функцию <code>exit()</code>, которая находится в заголовочном файле <code>cstdlib</code>, для возврата кода ошибки обратно в операционную систему:</li>
+</ul>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;cstdlib&gt;</span> </span><span class="token comment">// для exit()</span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;cstring&gt;</span> </span><span class="token comment">// для strlen()</span>
+
+<span class="token keyword">int</span> <span class="token function">getArrayValue</span><span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token keyword">char</span><span class="token operator">*</span> array<span class="token punctuation">,</span> <span class="token keyword">int</span> index<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>index <span class="token operator">&lt;</span> <span class="token number">0</span> <span class="token operator">||</span> index <span class="token operator">&gt;=</span> std<span class="token operator">::</span><span class="token function">strlen</span><span class="token punctuation">(</span>array<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+       <span class="token function">exit</span><span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// завершаем программу и возвращаем код ошибки (2) обратно в операционную систему</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">return</span> array<span class="token punctuation">[</span>index<span class="token punctuation">]</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Если вызывающая функция передаст некорректный <code>index</code>, то программа немедленно завершит свое выполнение и передаст <code>код ошибки 2</code> обратно в операционную систему.</p>
+<ul>
+<li><em>Способ</em> 4: Используйте <code>std::cerr</code>.</li>
+</ul>
+<p><code>std::cerr</code> — это объект вывода (как и <code>std::cout</code>), который находится в заголовочном файле <code>iostream</code> и выводит сообщения об ошибках в консоль (как и <code>std::cout</code>), но только эти сообщения можно еще и перенаправить в отдельный файл с ошибками. Т.е. основное отличие <code>std::cerr</code> от <code>std::cout</code> заключается в том, что <code>std::cerr</code> целенаправленно используется для вывода сообщений об ошибках, тогда как <code>std::cout</code> — для вывода всего остального. Например:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">void</span> <span class="token function">printString</span><span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token keyword">char</span> <span class="token operator">*</span>str<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token comment">// Выводим cstring при условии, что он не нулевой</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>str<span class="token punctuation">)</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> str<span class="token punctuation">;</span>
+    <span class="token keyword">else</span>
+        std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"в функцию printString() передан нулевой указатель"</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>В примере, не только пропускается код, который напрямую зависит от правильности предположения, но также регистрируется ошибка, чтобы пользователь мог позже определить, почему программа выполняется не так, как нужно.</p>
+<p><a href="#%D0%BF%D0%BB%D0%B0%D0%BD">↑ Наверх</a></p>
+<h1 id="part2">2. <code>assert</code> и <code>static_assert</code></h1>
+<p>Использование операторов условного ветвления для обнаружения ложного предположения, а также вывода сообщения об ошибке и завершения выполнения программы является настолько распространенным решением возникающих проблем, что C++ решил это дело упростить. И упростил он его с помощью <code>assert</code>.<br>
+В <a href="https://iu5git.github.io/cpp/meta/lecture-04.html#assert">лекции 4</a> уже рассматривался инструмент проверки предположений программы. Дополним …</p>
+<p><code>assert</code> в языке C++ — это макрос препроцессора, который обрабатывает условное выражение во время выполнения. Если условное выражение истинно, то макрос <code>assert</code> ничего не делает. Если же оно ложное, то выводится сообщение об ошибке, и программа завершается. Это сообщение об ошибке содержит ложное условное выражение, а также имя файла с кодом и номером строки с <code>assert</code>. Таким образом, можно легко найти и идентифицировать проблему, что очень помогает при отладке программ.</p>
+<p>Сам <code>assert</code> реализован в заголовочном файле <code>cassert</code> и часто используется как для проверки корректности переданных параметров функции, так и для проверки возвращаемого значения функции:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;cassert&gt;</span> </span><span class="token comment">// для assert()</span>
+
+<span class="token keyword">int</span> <span class="token function">getArrayValue</span><span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token keyword">int</span><span class="token operator">*</span> array<span class="token punctuation">,</span> <span class="token keyword">int</span> n<span class="token punctuation">,</span> <span class="token keyword">int</span> index<span class="token punctuation">)</span><span class="token punctuation">{</span>
+
+    <span class="token function">assert</span><span class="token punctuation">(</span>index <span class="token operator">&gt;=</span> <span class="token number">0</span> <span class="token operator">&amp;&amp;</span> index <span class="token operator">&lt;</span> n<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> array<span class="token punctuation">[</span>index<span class="token punctuation">]</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Если вызвать <code>getArrayValue(array, n, -3);</code>, то программа выведет следующее сообщение:</p>
+<pre class=" language-bash"><code class="prism  language-bash">Assertion failed: index <span class="token operator">&gt;=</span> 0 <span class="token operator">&amp;&amp;</span> index <span class="token operator">&lt;</span> n, <span class="token function">file</span> Sunsin/<span class="token punctuation">..</span>/CPP <span class="token comment">#main.cpp, line 6</span>
+</code></pre>
+<p>Рекомендуется использовать <code>assert</code>. Иногда утверждения <code>assert</code> бывают не очень описательными, например:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token function">assert</span><span class="token punctuation">(</span>found<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Если этот <code>assert</code> сработает, то получим:</p>
+<pre class=" language-bash"><code class="prism  language-bash">Assertion failed: found, <span class="token function">file</span> Sunsin/<span class="token punctuation">..</span>/CPP <span class="token comment">#main.cpp, line 42</span>
+</code></pre>
+<p>Но что это нам сообщает? Очевидно, что что-то не было найдено, но что именно? Вам нужно будет самому пройтись по коду, чтобы это определить.</p>
+<p>К счастью, есть небольшой трюк, который можно использовать для исправления этой ситуации. Просто добавьте сообщение в качестве строки C-style вместе с логическим оператором И:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token function">assert</span><span class="token punctuation">(</span>found <span class="token operator">&amp;&amp;</span> <span class="token string">"Не удалось найти животное в базе данных"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<p>Как это работает? Строка <em>C-style</em> всегда принимает значение <code>true</code>. Поэтому, если found примет значение <code>false</code>, то <code>false &amp;&amp; true = false</code>. Если же <code>found</code> примет значение <code>true</code>, то <code>true &amp;&amp; true = true</code>. Таким образом, строка <em>C-style</em> вообще не влияет на обработку утверждения.</p>
+<p>Однако, если <code>assert</code> сработает, то строка <em>C-style</em> будет включена в сообщение <code>assert</code>:</p>
+<pre class=" language-bash"><code class="prism  language-bash">Assertion failed: found <span class="token operator">&amp;&amp;</span> <span class="token string">"Не удалось найти животное в базе данных"</span>, <span class="token function">file</span> Sunsin/<span class="token punctuation">..</span>/CPP <span class="token comment">#main.cpp, line 42</span>
+</code></pre>
+<p>Это даст дополнительное объяснение того, что пошло не так.</p>
+<p><a href="#%D0%BF%D0%BB%D0%B0%D0%BD">↑ Наверх</a></p>
+<h1 id="part3">3. <code>NDEBUG</code></h1>
+<p>Макрос <code>assert()</code> тратит мало ресурсов на проверку условия. Кроме того, <code>assert</code> (в идеале) никогда не должны встречаться в релизном коде (потому что ваш код к этому моменту уже должен быть тщательно протестирован). Следовательно, многие разработчики предпочитают использовать <code>assert</code> только в конфигурации <code>Debug</code>. В языке C++ есть возможность отключить все <code>assert</code>-ы в релизном коде — использовать директиву <code>#define NDEBUG</code>:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">define</span> NDEBUG </span><span class="token comment">// Все assert будут проигнорированы до самого конца этого файла</span>
+</code></pre>
+<p>Некоторые <strong>IDE</strong> устанавливают <code>NDEBUG</code> по умолчанию, как часть параметров проекта в конфигурации <strong>Release</strong>.</p>
+<p>Обратите внимание, функция <code>exit()</code> и <code>assert</code> (если он срабатывает) немедленно прекращают выполнение программы, без возможности выполнить дальнейшую любую очистку (например, закрыть файл или базу данных). Из-за этого их следует использовать аккуратно.</p>
+<p><a href="#%D0%BF%D0%BB%D0%B0%D0%BD">↑ Наверх</a></p>
+<h1 id="part4">4. <code>static_assert</code></h1>
+<p>В C++11 добавили еще один тип <code>assert</code>-а — <code>static_assert</code>. В отличие от <code>assert</code>, который срабатывает во время выполнения программы, <code>static_assert</code> срабатывает во время компиляции, вызывая ошибку компилятора, если условие не является истинным. Если условие ложное, то выводится диагностическое сообщение.</p>
+<p>Вот пример использования <code>static_assert</code> для проверки размеров определенных типов данных:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">static_assert</span><span class="token punctuation">(</span><span class="token keyword">sizeof</span><span class="token punctuation">(</span><span class="token keyword">long</span><span class="token punctuation">)</span> <span class="token operator">==</span> <span class="token number">8</span><span class="token punctuation">,</span> <span class="token string">"long must be 8 bytes"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">static_assert</span><span class="token punctuation">(</span><span class="token keyword">sizeof</span><span class="token punctuation">(</span><span class="token keyword">int</span><span class="token punctuation">)</span> <span class="token operator">==</span> <span class="token number">4</span><span class="token punctuation">,</span> <span class="token string">"int must be 4 bytes"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Результат на моем компьютере:</p>
+<pre class=" language-bash"><code class="prism  language-bash">1<span class="token operator">&gt;</span>Sunsin/<span class="token punctuation">..</span>/CPP<span class="token punctuation">(</span>19<span class="token punctuation">)</span>: error C2338: long must be 8 bytes
+</code></pre>
+<p>Поскольку <code>static_assert</code> обрабатывается компилятором, то условная часть <code>static_assert</code> также должна обрабатываться во время компиляции. Поскольку <code>static_assert</code> не обрабатывается во время выполнения программы, то <code>static_assert</code> могут быть размещены в любом месте кода (даже в глобальном пространстве).</p>
+<p>В C++11 диагностическое сообщение должно быть обязательно предоставлено в качестве второго параметра. В C++17 предоставление диагностического сообщения является необязательным.</p>
+<p><a href="#%D0%BF%D0%BB%D0%B0%D0%BD">↑ Наверх</a></p>
+<h1 id="part5">5. Когда коды возврата не работают</h1>
+<p>Главное достоинство <em>кодов возврата</em> — его исключительная простота. Однако использование кодов возврата имеет ряд недостатков, которые быстро становятся очевидными в нетривиальных случаях:</p>
+<ul>
+<li>
+<p>Во-первых, возвращаемые значения могут быть загадочными — если функция возвращает -1, означает ли это ошибку или это действительно допустимое возвращаемое значение? Часто трудно сказать наверняка, не изучив внутреннюю структуру функции или документацию.</p>
+</li>
+<li>
+<p>Во-вторых, функции могут возвращать только одно значение, поэтому что произойдет, если вам нужно вернуть как результат функции, так и возможный код ошибки? Рассмотрим следующую функцию:</p>
+</li>
+</ul>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">double</span> <span class="token function">divide</span><span class="token punctuation">(</span><span class="token keyword">int</span> x<span class="token punctuation">,</span> <span class="token keyword">int</span> y<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token keyword">static_cast</span><span class="token operator">&lt;</span><span class="token keyword">double</span><span class="token operator">&gt;</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span><span class="token operator">/</span>y<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Эта функция остро нуждается в обработке ошибок, поскольку она завершится с ошибкой, если пользователь передаст <code>0</code> в качестве параметра <code>y</code>. Однако ей также необходимо возвращать результат <code>x/y</code>. Как это сделать? Наиболее распространенный ответ заключается в том, что либо результат, либо обработка ошибок должны передаваться обратно в качестве параметра по ссылке, что приводит к некрасивому и менее удобному в использовании коду. Например:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">double</span> <span class="token function">divide</span><span class="token punctuation">(</span><span class="token keyword">int</span> x<span class="token punctuation">,</span> <span class="token keyword">int</span> y<span class="token punctuation">,</span> <span class="token keyword">bool</span><span class="token operator">&amp;</span> outSuccess<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>y <span class="token operator">==</span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+        outSuccess <span class="token operator">=</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+        <span class="token keyword">return</span> <span class="token number">0.0</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    outSuccess <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token keyword">static_cast</span><span class="token operator">&lt;</span><span class="token keyword">double</span><span class="token operator">&gt;</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span><span class="token operator">/</span>y<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">bool</span> success <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">double</span> result <span class="token punctuation">{</span> <span class="token function">divide</span><span class="token punctuation">(</span><span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">,</span> success<span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>success<span class="token punctuation">)</span>
+        std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"Произошла ошибка"</span> <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>endl<span class="token punctuation">;</span>
+    <span class="token keyword">else</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Ответ: "</span> <span class="token operator">&lt;&lt;</span> result <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<ul>
+<li>В-третьих, в последовательностях кода, где может произойти множество ошибок, необходимо постоянно проверять коды ошибок. Рассмотрим следующий фрагмент кода, который включает в себя анализ текстового файла на предмет наличия в нем необходимых значений:</li>
+</ul>
+<pre class=" language-cpp"><code class="prism  language-cpp">std<span class="token operator">::</span>ifstream setupIni <span class="token punctuation">{</span> <span class="token string">"setup.ini"</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token comment">// Если файл не удалось открыть (например, из-за его отсутствия), возвращаем значение перечисления (enum) с кодом ошибки</span>
+<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>setupIni<span class="token punctuation">)</span>
+    <span class="token keyword">return</span> ERROR_OPENING_FILE<span class="token punctuation">;</span>
+
+<span class="token comment">// Теперь считываем набор значений из файла</span>
+<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span><span class="token function">readIntegerFromFile</span><span class="token punctuation">(</span>setupIni<span class="token punctuation">,</span> m_firstParameter<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token comment">// пытаемся считать целое число (int) из файла</span>
+    <span class="token keyword">return</span> ERROR_READING_VALUE<span class="token punctuation">;</span> <span class="token comment">// Возвращаем значение перечисления, указывающее, что значение не удалось считать</span>
+
+<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span><span class="token function">readDoubleFromFile</span><span class="token punctuation">(</span>setupIni<span class="token punctuation">,</span> m_secondParameter<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token comment">// пытаемся считать число типа double из файла</span>
+    <span class="token keyword">return</span> ERROR_READING_VALUE<span class="token punctuation">;</span>
+
+<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span><span class="token function">readFloatFromFile</span><span class="token punctuation">(</span>setupIni<span class="token punctuation">,</span> m_thirdParameter<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token comment">// пытаемся считать число типа float из файла</span>
+    <span class="token keyword">return</span> ERROR_READING_VALUE<span class="token punctuation">;</span>
+</code></pre>
+<p>Мы еще не рассматривали доступ к файлам, поэтому не беспокойтесь, если вам непонятно, как это работает — просто обратите внимание на то, что каждый вызов требует проверки на ошибку и возврата вызывающей стороне. Теперь представьте, что есть двадцать параметров разных типов — по сути, вы проверяете наличие ошибки и возвращаете <code>ERROR_READING_VALUE</code> двадцать раз! Все эти проверки на ошибки и возврат значений значительно затрудняют определение того, что именно пытается сделать функция.</p>
+<ul>
+<li>В-четвертых, коды возврата плохо сочетаются с конструкторами. Что произойдет, если при создании объекта что-то внутри конструктора пойдет катастрофически не так? У конструкторов нет возвращаемого типа для передачи индикатора состояния, а передача его через параметр по ссылке — это сложный процесс, требующий явной проверки. Более того, даже если вы это сделаете, объект все равно будет создан, и затем его нужно будет обработать или освободить.</li>
+</ul>
+<p>Наконец, когда вызывающей функции возвращается код ошибки, она не всегда может быть готова к её обработке. Если вызывающая функция не хочет обрабатывать ошибку, ей приходится либо игнорировать её (в этом случае она будет потеряна навсегда), либо возвращать ошибку вверх по стеку функции, которая её вызвала. Это может привести к путанице и множеству тех же проблем, которые были отмечены выше.</p>
+<blockquote>
+<p><em><strong>Важно</strong></em>, <em>основная проблема с кодами возврата заключается в том, что код обработки ошибок оказывается тесно связан с обычным потоком выполнения кода. Это, в свою очередь, ограничивает как структуру кода, так и возможности разумной обработки ошибок.</em></p>
+</blockquote>
+<p><a href="#%D0%BF%D0%BB%D0%B0%D0%BD">↑ Наверх</a></p>
+<h1 id="part6">6. Базовая обработка исключений</h1>
+<p>Обработка исключений предоставляет механизм для отделения обработки ошибок или других исключительных обстоятельств от типичного потока управления вашего кода. Это дает больше свободы для обработки ошибок тогда и так, как это наиболее полезно в данной ситуации, устраняя большую часть (если не всю) путаницу, которую вызывают коды возврата.</p>
+<p><strong>Исключения</strong> в C++ реализуются с помощью трех ключевых слов, работающих совместно: <code>throw</code> , <code>try</code> и <code>catch</code>.</p>
+<h2 id="part6.1">Генерация исключений</h2>
+<p>Реальная жизнь: <em>при проходе через рамку металлодетектора в аэропорту, если у пассажира в кармане остались ключи, срабатывает звуковой сигнал, и очередь останавливается. Затем сотрудник охраны проводит ручной досмотр. Как только проверка завершена, проход пассажиров возобновляется</em>.</p>
+<p>В языке C++ оператор <code>throw</code> используется для сигнализирования о возникновении исключения или ошибки (аналогия тому, когда сотрудник проводит досмотр). Сигнализирование о том, что произошло исключение, называется <strong>генерацией исключения</strong> (<em><strong>выбрасыванием исключения</strong></em>).</p>
+<p>Для использования оператора <code>throw</code> применяется ключевое слово <code>throw</code>, а за ним указывается значение любого типа данных, которое вы хотите задействовать, чтобы сигнализировать об ошибке. Как правило, этим значением является код ошибки, описание проблемы или настраиваемый класс-исключение. Например:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">throw</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">;</span> <span class="token comment">// генерация исключения типа int</span>
+<span class="token keyword">throw</span> ENUM_INVALID_INDEX<span class="token punctuation">;</span> <span class="token comment">// генерация исключения типа enum</span>
+<span class="token keyword">throw</span> <span class="token string">"Can not take square root of negative number"</span><span class="token punctuation">;</span> <span class="token comment">// генерация исключения типа const char* (строка C-style)</span>
+<span class="token keyword">throw</span> dX<span class="token punctuation">;</span> <span class="token comment">// генерация исключения типа double (переменная типа double, которая была определена ранее)</span>
+<span class="token keyword">throw</span> <span class="token function">MyException</span><span class="token punctuation">(</span><span class="token string">"Fatal Error"</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// генерация исключения с использованием объекта класса MyException</span>
+</code></pre>
+<p>Каждая из этих строк сигнализирует о том, что возникла какая-то ошибка, которую нужно обработать.</p>
+<h2 id="part6.2">Поиск исключений</h2>
+<p><em>Выбрасывание исключений</em> — это лишь одна часть процесса обработки исключений. Вернемся к нашей аналогии с аэропортом: как только срабатывает звуковой сигнал, что происходит дальше? Очередь останавливается.</p>
+<p>В языке C++ используется ключевое слово <code>try</code> для определения блока операторов (так называемого <em>"блока <code>try</code>"</em>). Блок <code>try</code> действует как наблюдатель в поисках исключений, которые были <em>выброшены</em> каким-либо из операторов в этом же блоке <code>try</code>, например:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">try</span><span class="token punctuation">{</span>
+    <span class="token comment">// операторы, которые будут генерировать следующее исключение</span>
+    <span class="token keyword">throw</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">;</span> <span class="token comment">// типичный оператор throw</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Блок <code>try</code> не определяет, <strong>КАК</strong> будет обрабатываться исключение. Он просто сообщает компилятору: <em>“если какой-либо из операторов внутри этого блока <code>try</code> сгенерирует исключение — поймай его!”</em>.</p>
+<h2 id="part6.3">Обработка исключений</h2>
+<p>Пока <em>сотрудник проводит досмотр</em> и пока <em>досмотр</em> не будет выполнен, движение очереди не возобновится. Другими словами, <em>досмотр</em> должен быть обработан до <em>возобновления движения очереди</em>.</p>
+<p>Фактически, обработка исключений — это работа блока(ов) <code>catch</code>. Ключевое слово <code>catch</code> используется для определения блока кода, который обрабатывает исключения определенного типа данных.</p>
+<p>Вот пример <em>"блока <code>catch</code>"</em>, который обрабатывает (<em>ловит</em>) исключения типа int:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token keyword">int</span> a<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token comment">// Обрабатываем исключение типа int</span>
+    std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"Поймано исключение типа int со значением "</span> <span class="token operator">&lt;&lt;</span> a <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Блоки <code>try</code> и <code>catch</code> работают вместе. Блок <code>try</code> обнаруживает любые исключения, которые были выброшены в нем, и направляет их в соответствующий блок <code>catch</code> для обработки. Блок <code>try</code> должен иметь, по крайней мере, один блок <code>catch</code>, который находится сразу же за ним, но также может иметь и несколько блоков <code>catch</code>, размещенных последовательно (друг за другом).</p>
+<p>Как только исключение было поймано блоком <code>try</code> и направлено в блок <code>catch</code> для обработки, оно считается обработанным (после выполнения кода блока <code>catch</code>), и выполнение программы возобновляется.</p>
+<p>Параметры <code>catch</code> работают так же, как и параметры функций: параметр становится доступен внутри последующего блока <code>catch</code>. Исключения фундаментальных типов можно перехватывать по значению, но исключения неосновных типов следует перехватывать по константной ссылке, чтобы избежать ненужного копирования (а в некоторых случаях — предотвратить нарезку).</p>
+<p>Как и в случае с функциями, если параметр не используется в блоке <code>catch</code>, то имя переменной можно не указывать:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token keyword">double</span><span class="token punctuation">)</span><span class="token punctuation">{</span> <span class="token comment">// имя переменной не указывается, так как нигде в блоке не используем</span>
+    <span class="token comment">// Обрабатываем исключение типа double</span>
+    std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"Поймали исключение типа double"</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Это предотвратит вывод предупреждений компилятора о неиспользуемых переменных.</p>
+<h2 id="part6.4">Использование <code>throw</code>, <code>try</code> и <code>catch</code> вместе</h2>
+<p>Вот полная программа, которая использует <code>throw</code>, <code>try</code> и несколько блоков <code>catch</code>:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;string&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">try</span><span class="token punctuation">{</span>
+        <span class="token comment">// операторы, которые будут генерировать следующее исключение</span>
+        <span class="token keyword">throw</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token keyword">int</span> a<span class="token punctuation">)</span><span class="token punctuation">{</span>
+        <span class="token comment">// Любые исключения типа int, сгенерированные в блоке `try`, приведенном выше, обрабатываются здесь</span>
+        std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"Поймали исключение типа int со значением: "</span> <span class="token operator">&lt;&lt;</span> a <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token keyword">double</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token comment">// Любые исключения типа double, сгенерированные в блоке `try`, обрабатываются здесь</span>
+        std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"Поймали исключение типа double"</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token keyword">char</span><span class="token operator">*</span> str<span class="token punctuation">)</span><span class="token punctuation">{</span> <span class="token comment">// ловим исключения по значению (указателю)</span>
+
+        std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"Поймали исключение типа char[]"</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Продолжаем выполнение!\n"</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Результат выполнения программы:</p>
+<pre class=" language-text"><code class="prism  language-text">Поймали исключение типа int со значением:  -1
+Продолжаем выполнение!
+</code></pre>
+<p>Оператор <code>throw</code> используется для генерации исключения <code>-1</code> типа <code>int</code>. Затем блок <code>try</code> обнаруживает оператор <code>throw</code> и перемещает его в соответствующий блок <code>catch</code>, который обрабатывает исключения типа <code>int</code>. Блок <code>catch</code> типа <code>int</code> и выводит соответствующее сообщение об ошибке.</p>
+<p>После обработки исключения, программа продолжает свое выполнение и выводит на экран <code>Продолжаем выполнение!</code>.</p>
+<h2 id="part6.5">Краткий обзор обработки исключений</h2>
+<p>Обработка исключений, на самом деле, довольно-таки проста:</p>
+<ul>
+<li>
+<p>При выбрасывании исключения (оператор <code>throw</code>), точка выполнения программы немедленно переходит к ближайшему блоку <code>try</code>. Если какой-либо из обработчиков <code>catch</code>, прикрепленных к блоку <code>try</code>, обрабатывает этот тип исключения, то точка выполнения переходит в этот обработчик и, после выполнения кода блока <code>catch</code>, исключение считается обработанным.</p>
+</li>
+<li>
+<p>Если подходящих обработчиков <code>catch</code> не существует, то выполнение программы переходит к следующему блоку <code>try</code>. Если до конца программы не найдены соответствующие обработчики <code>catch</code>, то программа завершает свое выполнение с ошибкой исключения.</p>
+</li>
+</ul>
+<blockquote>
+<p><em><strong>Важно</strong></em>, <em>компилятор не выполняет неявные преобразования при сопоставлении исключений с блоками <code>catch</code>!</em></p>
+<p><em>Например, исключение типа <code>char</code> не будет обрабатываться блоком <code>catch</code> типа <code>int</code>, а исключение типа <code>int</code>, в свою очередь, не будет обрабатываться блоком <code>catch</code> типа <code>float</code>.</em></p>
+</blockquote>
+<h2 id="part6.6">Исключения обрабатываются немедленно</h2>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">try</span><span class="token punctuation">{</span>
+        <span class="token keyword">throw</span> <span class="token number">7.4</span><span class="token punctuation">;</span> <span class="token comment">// выбрасывается исключение типа double</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Эта строка никогда не напечатается\n"</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">catch</span><span class="token punctuation">(</span><span class="token keyword">double</span> a<span class="token punctuation">)</span><span class="token punctuation">{</span> <span class="token comment">// обрабатывается исключение типа double</span>
+
+        std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"Поймано значение типа double: "</span> <span class="token operator">&lt;&lt;</span> a <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Рассмотрим выполнение этой программы пошагово:</p>
+<ul>
+<li>
+<p>Оператор <code>throw</code> — это первый оператор, который выполняется. Это приводит к генерации исключения типа double.</p>
+</li>
+<li>
+<p>Точка выполнения немедленно переходит к ближайшему блоку <code>try</code>, который является единственным блоком <code>try</code> в этой программе (внутри которого и размещено это исключение).</p>
+</li>
+<li>
+<p>Затем проверяются обработчики <code>catch</code> на соответствие типу данных. Поскольку есть исключение типа <code>double</code>, то компилятор ищет обработчик <code>catch</code> типа <code>double</code> и  он выполняется.</p>
+</li>
+</ul>
+<p>Результат выполнения программы:</p>
+<pre class=" language-text"><code class="prism  language-text">Поймано значение типа double: 7.4
+</code></pre>
+<p>Строка — <code>std::cout &lt;&lt; "Эта строка никогда не напечатается\n";</code> — никогда не напечатается, так как генерация исключения заставила точку выполнения программы немедленно перейти к обработчику исключений типа <code>double</code>.</p>
+<p>Ещё пример:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;cmath&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Введите число: "</span><span class="token punctuation">;</span>
+    <span class="token keyword">double</span> a<span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cin <span class="token operator">&gt;&gt;</span> a<span class="token punctuation">;</span>
+
+    <span class="token keyword">try</span> <span class="token punctuation">{</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>a <span class="token operator">&lt;</span> <span class="token number">0.0</span><span class="token punctuation">)</span>
+            <span class="token keyword">throw</span> <span class="token string">"Невозможно извлечь квадратный корень из отрицательного числа"</span><span class="token punctuation">;</span> <span class="token comment">// выбрасывается исключение типа const char*</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Квадратный корень из "</span> <span class="token operator">&lt;&lt;</span> a <span class="token operator">&lt;&lt;</span> <span class="token string">" = "</span> <span class="token operator">&lt;&lt;</span> <span class="token function">sqrt</span><span class="token punctuation">(</span>a<span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token keyword">char</span><span class="token operator">*</span> exception<span class="token punctuation">)</span><span class="token punctuation">{</span> <span class="token comment">// обработчик исключений типа const char*</span>
+
+        std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"Error: "</span> <span class="token operator">&lt;&lt;</span> exception <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Если пользователь ввел положительное число, то оператор <code>if</code> не выполняется, исключение не генерируется, и пользователь получает квадратный корень из числа. Поскольку исключение не генерируется, то код внутри блока <code>catch</code> никогда не выполняется.</p>
+<p>Результат:</p>
+<pre class=" language-text"><code class="prism  language-text">Введите число: 16
+Квадратный корень из 16 = 4
+</code></pre>
+<p>Если же пользователь ввел отрицательное число, то генерируется исключение типа <code>const char*</code>, компилятор ищет соответствующий обработчик <code>catch</code> типа <code>const char*</code>, и точка выполнения немедленно перемещается в этот блок.</p>
+<p>Результат:</p>
+<pre class=" language-text"><code class="prism  language-text">Введите число: -3
+Error: Невозможно извлечь квадратный корень из отрицательного числа
+</code></pre>
+<h2 id="part6.7">Что обычно делают блоки <code>catch</code>?</h2>
+<p>Если исключение направлено в блок <code>catch</code>, то оно считается “обработанным”, даже если блок <code>catch</code> пуст. Есть три распространенные вещи, которые выполняют блоки <code>catch</code>, когда они поймали исключение:</p>
+<ul>
+<li>
+<p>Во-первых, блок <code>catch</code> может вывести сообщение об ошибке (либо в консоль, либо в лог-файл).</p>
+</li>
+<li>
+<p>Во-вторых, блок <code>catch</code> может возвратить значение или код ошибки обратно в вызывающую функцию.</p>
+</li>
+<li>
+<p>В-третьих, блок <code>catch</code> может сгенерировать другое исключение. Поскольку блок <code>catch</code> не находится внутри блока <code>try</code>, то новое сгенерированное исключение будет обрабатываться следующим блоком <code>try</code>.</p>
+</li>
+</ul>
+<p><a href="#%D0%BF%D0%BB%D0%B0%D0%BD">↑ Наверх</a></p>
+<h1 id="part7">7. Генерация исключений за пределами блока <code>try</code></h1>
+<p>Операторы <code>throw</code> не обязаны находиться непосредственно в блоке <code>try</code>, благодаря выполнению такой операции, как <em><strong>раскручивание стека</strong></em>. Это предоставляет необходимую гибкость в разделении общего потока выполнения кода программы и обработки исключений.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;cmath&gt;</span></span>
+
+<span class="token keyword">double</span> <span class="token function">mySqrt</span><span class="token punctuation">(</span><span class="token keyword">double</span> a<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// Если пользователь ввел отрицательное число, то выбрасываем исключение</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>a <span class="token operator">&lt;</span> <span class="token number">0.0</span><span class="token punctuation">)</span>
+        <span class="token keyword">throw</span> <span class="token string">"Невозможно извлечь квадратный корень из отрицательного числа "</span><span class="token punctuation">;</span> <span class="token comment">// выбрасывается исключение типа const char*</span>
+    <span class="token keyword">return</span> <span class="token function">sqrt</span><span class="token punctuation">(</span>a<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Введите число: "</span><span class="token punctuation">;</span>
+    <span class="token keyword">double</span> a<span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cin <span class="token operator">&gt;&gt;</span> a<span class="token punctuation">;</span>
+
+    <span class="token keyword">try</span><span class="token punctuation">{</span> <span class="token comment">// ищем исключения, которые выбрасываются в блоке try, и отправляем их для обработки в блок(и) catch</span>
+        <span class="token keyword">double</span> d <span class="token operator">=</span> <span class="token function">mySqrt</span><span class="token punctuation">(</span>a<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Квадратный корень из "</span> <span class="token operator">&lt;&lt;</span> a <span class="token operator">&lt;&lt;</span> <span class="token string">" = "</span> <span class="token operator">&lt;&lt;</span> d <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token keyword">char</span><span class="token operator">*</span> exception<span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token comment">// обработка исключений типа const char*</span>
+        std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"Error: "</span> <span class="token operator">&lt;&lt;</span> exception <span class="token operator">&lt;&lt;</span> std<span class="token operator">::</span>endl<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<pre class=" language-text"><code class="prism  language-text">Введите число: -3
+Error: Невозможно извлечь квадратный корень из отрицательного числа
+</code></pre>
+<p>Когда исключение возникает внутри функции <code>mySqrt()</code>, но в самой функции нет обработчика для обработки этого исключения. Однако вызов <code>mySqrt()</code> (в <code>main()</code>) находится внутри блока <code>try</code>, который имеет связанный с ним обработчик исключений. Поэтому выполнение переходит от оператора <code>throw</code> находящегося в <code>mySqrt()</code> к началу блока <code>catch</code> в <code>main()</code>, а затем возобновляется.</p>
+<p>Самая интересная часть приведенной выше программы заключается в том, что функция <code>mySqrt()</code> может генерировать исключение, но сама его не обрабатывает! По сути, это означает, что <code>mySqrt()</code> “говорит”: «Возникла проблема!», но не желает обрабатывать эту проблему самостоятельно. По сути, она делегирует ответственность за обработку исключения вызывающей стороне (аналогично тому, как использование кода возврата передает ответственность за обработку ошибки обратно вызывающей стороне функции).</p>
+<p>Почему целесообразно передавать ошибки обратно вызывающей функции? Почему бы просто не позволить функции <code>MySqrt()</code> обрабатывать ошибки самостоятельно?</p>
+<p>Проблема в том, что разные приложения могут обрабатывать ошибки по-разному. Консольное приложение может захотеть вывести текстовое сообщение. Приложение для Windows может захотеть отобразить диалоговое окно с ошибкой. В одном приложении это может быть фатальная ошибка, а в другом — нет. Передавая ошибку за пределы функции, каждое приложение может обрабатывать ошибку из <code>mySqrt()</code> наиболее подходящим для своего контекста способом! В конечном итоге это делает <code>mySqrt()</code> максимально модульной, а обработку ошибок можно разместить в менее модульных частях кода.</p>
+<p><a href="#%D0%BF%D0%BB%D0%B0%D0%BD">↑ Наверх</a></p>
+<h1 id="part8">8. Обработка исключений и раскручивание стека (<em>stack unwinding</em>)</h1>
+<p>При возникновении исключения программа сначала проверяет, можно ли обработать это исключение непосредственно внутри текущей функции (то есть исключение было сгенерировано внутри блока <code>try</code> в текущей функции, и с ним связан соответствующий блок <code>catch</code>). Если текущая функция может обработать исключение, она это делает.</p>
+<p>В противном случае программа проверяет, может ли вызывающая функция (следующая функция в стеке вызовов) обработать исключение. Для того чтобы вызывающая функция могла обработать исключение, вызов текущей функции должен находиться внутри блока <code>try</code>, и с ним должен быть связан соответствующий блок <code>catch</code>. Если совпадение не найдено, проверяется вызывающая функция (две функции выше в стеке вызовов). Аналогично, для того чтобы вызывающая функция могла обработать исключение, вызов этой функции должен находиться внутри блока <code>try</code>, и с ним должен быть связан соответствующий блок <code>catch</code>.</p>
+<p>Процесс проверки каждой функции в стеке вызовов продолжается до тех пор, пока не будет найден обработчик, или пока не будут проверены все функции в стеке вызовов и обработчик не будет найден.</p>
+<p>Если найден подходящий обработчик исключений, выполнение переходит от момента возникновения исключения к вершине соответствующего блока <code>catch</code>. Для этого требуется <strong>раскрутить стек</strong> (<em><strong>удалить текущую функцию из стека вызовов</strong></em>) столько раз, сколько необходимо, чтобы функция, обрабатывающая исключение, стала <strong>верхней</strong> функцией в стеке вызовов.</p>
+<p>Если подходящий обработчик исключений не найден, стек может быть развернут, а может и нет( <a href="#8-%D0%BD%D0%B5%D0%BE%D0%B1%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5-%D0%B8%D1%81%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D1%8F-%D0%B8-%D0%BE%D0%B1%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA%D0%B8-%D1%83%D0%BD%D0%B8%D0%B2%D0%B5%D1%80%D1%81%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D1%85-%D0%B8%D1%81%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D0%B9">Необработанные исключения и обработчики универсальных исключений"</a>).</p>
+<p>Когда текущая функция удаляется из стека вызовов, все локальные переменные уничтожаются как обычно, но никакого значения не возвращается.</p>
+<blockquote>
+<p><strong>Важно</strong>: <em><strong>Раскручивание стека</strong></em> <em>уничтожает локальные переменные в раскрученных функциях (что хорошо, поскольку гарантирует выполнение их деструкторов).</em></p>
+</blockquote>
+<h3 id="пример-раскручивания-стека">Пример <em><strong>раскручивания стека</strong></em></h3>
+<p>Хотя всё кажется слишком сложным, но на самом деле это не так:</p>
+<pre class=" language-text"><code class="prism  language-text">   main() вызывает one();
+   one() вызывает two();
+   two() вызывает three();
+   three() вызывает last();
+   last() выбрасывает исключение.
+</code></pre>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">void</span> <span class="token function">last</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Старт last\n"</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"last выбрасывает исключение типа int\n"</span><span class="token punctuation">;</span>
+    <span class="token keyword">throw</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Окончание last\n"</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">void</span> <span class="token function">three</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Старт three\n"</span><span class="token punctuation">;</span>
+    <span class="token function">last</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Окончание three\n"</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">void</span> <span class="token function">two</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Старт two\n"</span><span class="token punctuation">;</span>
+    <span class="token keyword">try</span> <span class="token punctuation">{</span>
+        <span class="token function">three</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">catch</span><span class="token punctuation">(</span><span class="token keyword">double</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+         std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"two поймала исключение типа double\n"</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Окончание two\n"</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">void</span> <span class="token function">one</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Старт one\n"</span><span class="token punctuation">;</span>
+    <span class="token keyword">try</span> <span class="token punctuation">{</span>
+        <span class="token function">two</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token keyword">int</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+         std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"one поймала исключение типа int\n"</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token keyword">double</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+         std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"one поймала исключение типа double\n"</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Окончание one\n"</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Старт main\n"</span><span class="token punctuation">;</span>
+    <span class="token keyword">try</span> <span class="token punctuation">{</span>
+        <span class="token function">one</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token keyword">int</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+         std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"main поймала исключение типа int\n"</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Окончание main\n"</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Взгляните на эту программу еще раз. Можете ли вы понять, что выведется на экран? Результат:</p>
+<pre class=" language-text"><code class="prism  language-text">Старт main
+Старт one
+Старт two
+Старт three
+Старт last
+last выбрасывает исключение типа int
+one поймала исключение типа int
+Окончание one
+Окончание main
+</code></pre>
+<p>В этой программе иллюстрируется несколько интересных принципов:</p>
+<ul>
+<li>
+<p>Функция, непосредственно вызывающая исключение, не обязана обрабатывать это исключение, если не хочет. В данном случае функция <code>three()</code> не обработала исключение, выброшенное функцией <code>last()</code>. Она делегировала эту ответственность одной из вызывающих её функций выше по стеку.</p>
+</li>
+<li>
+<p>Если в блоке <code>try</code> отсутствует обработчик <code>catch</code> для типа выбрасываемого исключения, происходит <em>раскручивание стека</em>, как если бы блока <code>try</code> вообще не было. В этом случае функция <code>two()</code> также не обработала исключение, поскольку в ней отсутствовал подходящий блок <code>catch</code>.</p>
+</li>
+<li>
+<p>Когда исключение обработано, выполнение кода продолжается как обычно, начиная с конца блока <code>catch</code> (в котором это исключение было обработано).<br>
+Функция <code>one()</code> обработала исключение, а затем продолжила свое выполнение выводом строки <code>Окончание one</code>. В момент, когда точка выполнения возвращается обратно в функцию <code>main()</code>, исключение уже было сгенерировано и обработано. Функция <code>main()</code> выполняется так, как если бы этого исключения не было вообще.</p>
+</li>
+</ul>
+<p>После выполнения соответствующего блока <code>catch</code>, поток выполнения продолжается в обычном режиме, начиная с первого оператора после последнего блока <code>catch</code>. Это было продемонстрировано функцией <code>one()</code>, которая обработала исключение, а затем продолжила свое выполнение выводом строки <code>Окончание one</code>, а затем вернулась к вызывающей функции. К тому моменту, когда программа вернулась к <code>main()</code>, исключение уже было сгенерировано и обработано — <code>main()</code> даже не знала о существовании исключения.</p>
+<p><em>Раскручивание стека</em> является очень полезным механизмом, так как позволяет функциям не обрабатывать исключения, если они этого не хотят. Операция <em>раскручивания стека</em> выполняется до тех пор, пока не будет обнаружен соответствующий блок <code>catch</code>. Таким образом, программист может сам решать, где следует обрабатывать исключения.</p>
+<p><a href="#%D0%BF%D0%BB%D0%B0%D0%BD">↑ Наверх</a></p>
+<h1 id="part9">9. Необработанные исключения и универсальный обработчик <code>catch-all</code></h1>
+<h2 id="part9.1">Необработанные исключения</h2>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;cmath&gt;</span></span>
+
+<span class="token keyword">double</span> <span class="token function">mySqrt</span><span class="token punctuation">(</span><span class="token keyword">double</span> x<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>x <span class="token operator">&lt;</span> <span class="token number">0.0</span><span class="token punctuation">)</span>
+        <span class="token keyword">throw</span> <span class="token string">"Невозможно извлечь квадратный корень из отрицательного числа"</span><span class="token punctuation">;</span> <span class="token comment">// выбрасываем исключение типа const char*</span>
+    <span class="token keyword">return</span> std<span class="token operator">::</span><span class="token function">sqrt</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">{</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Введите число: "</span><span class="token punctuation">;</span>
+    <span class="token keyword">double</span> x<span class="token punctuation">;</span>
+    std<span class="token operator">::</span>cin <span class="token operator">&gt;&gt;</span> x<span class="token punctuation">;</span>
+
+    <span class="token comment">// Смотри, мам, никакого обработчика исключений!</span>
+    std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Квадратный корень из "</span> <span class="token operator">&lt;&lt;</span> x <span class="token operator">&lt;&lt;</span> <span class="token string">" = "</span> <span class="token operator">&lt;&lt;</span> <span class="token function">mySqrt</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Если пользователь вводит <code>-4</code>, функция <code>mySqrt(-4)</code> вызывает исключение. Функция <code>mySqrt()</code> не обрабатывает это исключение, поэтому программа проверяет, может ли какая-либо функция в стеке вызовов обработать это исключение. Функция <code>main()</code> также не имеет обработчика для этого исключения, поэтому обработчик найти не удаётся.</p>
+<p>Если не найден обработчик исключений, вызывается <code>std::terminate()</code>, и приложение завершает работу. В таких случаях <em><strong>стек вызовов может быть раскручен, а может и нет</strong></em>! Если стек не раскручен, локальные переменные не будут уничтожены, и никакая очистка, ожидаемая при уничтожении этих переменных, не произойдет!</p>
+<p>Когда возникает необработанное исключение, операционная система обычно уведомляет о возникновении ошибки. Способ уведомления зависит от операционной системы, но возможны следующие варианты:</p>
+<ul>
+<li>вывод сообщения об ошибке</li>
+<li>появление диалогового окна с сообщением об ошибке</li>
+<li>просто сбой.</li>
+</ul>
+<p>Некоторые ОС менее корректны в этом отношении, чем другие.</p>
+<p>Как правило, этого следует избегать!</p>
+<h2 id="part9.2">Универсальный обработчик <code>catch-all</code></h2>
+<p>Функции потенциально могут генерировать исключения любого типа данных (включая программно-определенные типы данных), а это значит, что существует бесконечное количество возможных типов исключений, которые можно перехватить.<br>
+Если исключение не будет перехвачено, ваша программа немедленно завершится (и стек может не быть раскручен, поэтому ваша программа может даже не выполнить надлежащую очистку после себя).</p>
+<p>Добавление явных обработчиков исключений для каждого возможного типа — утомительный процесс, особенно для тех, которые, как ожидается, будут вызываться только в исключительных случаях!</p>
+<p>C++ предоставляет механизм для перехвата всех типов исключений. Он известен как универсальный обработчик <strong><code>catch-all</code></strong> . Обработчик <code>catch-all</code> работает так же, как и обычный блок <code>catch</code>, за исключением того, что вместо использования конкретного типа для перехвата он использует оператор многоточия <code>...</code> в качестве типа для перехвата. По этой причине обработчик <code>catch-all</code> иногда также называют <em><strong>обработчиком перехвата с многоточием</strong></em>.</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">try</span> <span class="token punctuation">{</span>
+        <span class="token keyword">throw</span> <span class="token number">5</span><span class="token punctuation">;</span> <span class="token comment">// выбрасываем исключение типа int</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token keyword">double</span> x<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Поймано исключение типа double: "</span> <span class="token operator">&lt;&lt;</span> x <span class="token operator">&lt;&lt;</span> <span class="token string">'\n'</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">catch</span> <span class="token punctuation">(</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token comment">// обработчик по умолчанию (ловит все исключения)</span>
+
+        std<span class="token operator">::</span>cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Поймано исключение неопределённого типа\n"</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Поскольку для типа <code>int</code> нет специального обработчика исключений, это исключение перехватывается универсальным обработчиком. В этом примере получается следующий результат:</p>
+<pre class=" language-text"><code class="prism  language-text">Поймано исключение неопределённого типа
+</code></pre>
+<p>Обработчик исключений, предназначенный для обработки всех исключений, должен располагаться последним в цепочке блоков обработки исключений. Это необходимо для того, чтобы исключения могли быть перехвачены обработчиками исключений, адаптированными к конкретным типам данных, если такие обработчики существуют.</p>
+<p>Часто блок универсального обработчика <code>catch-all</code> остается пустым:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token keyword">catch</span><span class="token punctuation">(</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span> <span class="token punctuation">{</span><span class="token punctuation">}</span> <span class="token comment">// игнорируются любые непредвиденные исключения</span>
+</code></pre>
+<p>Это позволит перехватить любые непредвиденные исключения, гарантируя, что раскручивание стека произойдет до этого момента, и предотвратит завершение программы, но не выполняет никакой специальной обработки ошибок.</p>
+<h2 id="part9.3">Использование универсального обработчика <code>catch-all</code> для обертывания функции <code>main()</code></h2>
+<p>Один из способов использования обработчика <code>catch-all</code> — это обертывание содержимого функции main():</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">struct</span> GameSession <span class="token punctuation">{</span>
+    <span class="token comment">// Данные игровой сессии</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">void</span> <span class="token function">runGame</span><span class="token punctuation">(</span>GameSession<span class="token operator">&amp;</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">throw</span> <span class="token number">1</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">void</span> <span class="token function">saveGame</span><span class="token punctuation">(</span>GameSession<span class="token operator">&amp;</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// Сохранение игры пользователя</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    GameSession session<span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">try</span> <span class="token punctuation">{</span>
+        <span class="token function">runGame</span><span class="token punctuation">(</span>session<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">catch</span><span class="token punctuation">(</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"Аварийное завершение работы\n"</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token function">saveGame</span><span class="token punctuation">(</span>session<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// сохранение игры пользователя (даже если сработал обработчик по умолчанию)</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>В этом случае, если функция <code>runGame()</code> или любая из вызываемых ею функций выбрасывает необработанное исключение, оно будет перехвачено этим универсальным обработчиком. Стек будет раскручен упорядоченным образом (обеспечивая уничтожение локальных переменных). Это также предотвратит немедленное завершение программы, давая возможность вывести сообщение об ошибке и сохранить состояние пользователя перед выходом.</p>
+<blockquote>
+<p><em>Если программа использует исключения, рассмотрите возможность использования универсального обработчика <code>catch-all</code> для обработки всех исключений в функции <code>main</code>, чтобы обеспечить упорядоченное поведение в случае возникновения необработанного исключения.</em></p>
+</blockquote>
+<blockquote>
+<p><em>Если обработчик исключений перехватывает исключение, следует предположить, что программа находится в неопределенном состоянии, немедленно выполнить очистку и завершить работу.</em></p>
+</blockquote>
+<h2 id="part9.4">Отладка необработанных исключений</h2>
+<p>Необработанные исключения указывают на то, что произошло что-то неожиданное, и, вероятно, нужно выяснить, почему такое исключение вообще возникло. Многие отладчики останавливаются (или могут быть настроены на остановку) при возникновении необработанных исключений, что позволяет просмотреть стек вызовов в точке, где было выброшено необработанное исключение. Однако, если есть обработчик, который обрабатывает все исключения, то все исключения обрабатываются, и (поскольку стек раскручивается) теряется полезная диагностическая информация.</p>
+<p>Поэтому в отладочных сборках может быть полезно отключить универсальный обработчик. Это можно сделать с помощью директив условной компиляции.</p>
+<p>Вот один из способов это сделать:</p>
+<pre class=" language-cpp"><code class="prism  language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream&gt;</span></span>
+
+<span class="token keyword">struct</span> GameSession <span class="token punctuation">{</span>
+    <span class="token comment">// Данные игровой сессии</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">void</span> <span class="token function">runGame</span><span class="token punctuation">(</span>GameSession<span class="token operator">&amp;</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">throw</span> <span class="token number">1</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">void</span> <span class="token function">saveGame</span><span class="token punctuation">(</span>GameSession<span class="token operator">&amp;</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// Сохранение игры пользователя</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">class</span> <span class="token class-name">DummyException</span> <span class="token punctuation">{</span> <span class="token comment">// фиктивный класс, экземпляры которого нельзя создать</span>
+
+    <span class="token function">DummyException</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=</span> <span class="token keyword">delete</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    GameSession session <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">try</span> <span class="token punctuation">{</span>
+        <span class="token function">runGame</span><span class="token punctuation">(</span>session<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+<span class="token macro property">#<span class="token directive keyword">ifdef</span> NDEBUG </span><span class="token comment">// если релизный режим (release mode)</span>
+    <span class="token keyword">catch</span><span class="token punctuation">(</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">)</span> <span class="token comment">// компилируем обработчик по умолчанию</span>
+    <span class="token punctuation">{</span>
+        std<span class="token operator">::</span>cerr <span class="token operator">&lt;&lt;</span> <span class="token string">"Аварийное завершение работы\n"</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+<span class="token macro property">#<span class="token directive keyword">else</span> </span><span class="token comment">// в отладочном режиме (debug mode) компилируем обработчик catch, который никогда не сработает (по синтаксическим причинам)</span>
+    <span class="token keyword">catch</span><span class="token punctuation">(</span>DummyException<span class="token punctuation">)</span><span class="token punctuation">{</span>
+    <span class="token punctuation">}</span>
+<span class="token macro property">#<span class="token directive keyword">endif</span></span>
+
+    <span class="token function">saveGame</span><span class="token punctuation">(</span>session<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// Сохранение игры пользователя (даже если сработал обработчик по умолчанию)</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>С точки зрения синтаксиса, блок <code>try</code> требует как минимум одного связанного с ним блока <code>catch</code>. Поэтому, если обработчик всех исключений компилируется условно, нам либо нужно условно исключить блок <code>try</code>, либо условно включить другой блок <code>catch</code>. Второй вариант более удобен.</p>
+<p>Для этой цели создаём класс <code>DummyException</code> который нельзя создать как экземпляр, поскольку у него удалён конструктор по умолчанию и нет других конструкторов. Когда <code>NDEBUG</code> не определён (в режиме отладки), компилируется обработчик для перехвата исключения типа <code>DummyException</code>. Поскольку невозможно создать экземпляр класса <code>DummyException</code>, этот обработчик исключений никогда ничего не перехватит. Следовательно, любые исключения, достигшие этой точки, не будут обработаны.</p>
+<p><a href="#%D0%BF%D0%BB%D0%B0%D0%BD">↑ Наверх</a></p>
+<h1 id="part10">10. Заключение</h1>
+<pre class=" language-text"><code class="prism  language-text">                    ОШИБКА
+                       │
+       ┌───────────────┼────────────────┐
+       │               │                │
+      if          error code        exception
+       │               │                │
+ обычный путь    return value         throw
+                                        │
+                                        ↓
+                                      catch
+</code></pre>
+<p>И отдельно:</p>
+<pre class=" language-text"><code class="prism  language-text">assert
+  ↓
+проверка предположения программиста
+</code></pre>
+<p><a href="#%D0%BF%D0%BB%D0%B0%D0%BD">↑ Наверх</a></p>
+</div>
+</body>
+
+</html>
