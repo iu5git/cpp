@@ -62,7 +62,7 @@
     - *Перечисления без области видимости (`enum`)*
     - *Перечисления с ограниченной областью видимости (`enum class`)*
     - *Структуры (`struct`)*
-  - [Лекция 12](https://iu5git.github.io/cpp/meta/lecture-12.html) &emsp;<ins>Ввод и вывод в C++: <code>iostream</code>, <code>cin</code>, <code>cout</code>, <code>cerr</code></ins>
+  - [Лекция 12](https://iu5git.github.io/cpp/meta/lecture-12.html) &emsp;<u>Ввод и вывод в C++: `iostream`, `cin`, `cout`, `cerr`</u>
     - *Входные и выходные (I/O) потоки*
     - *Манипуляторы*
     - *Потоковые классы для работы со строками (`<sstream>`)*
