@@ -78,12 +78,12 @@
     - *Базовая обработка исключений*
     - *Обработка исключений и раскручивание стека (`stack unwinding`)*
     - *Необработанные исключения и обработчики универсальных исключений*
-  - [Лекция 15](https://iu5git.github.io/cpp/meta/lecture-15.html) &emsp;<u>Современный стиль программированияв C++</u>
+  - Лекция 15 &emsp;<u>Современный стиль программированияв C++</u>
     - *`DRY`, `KISS`, `YAGNI`*
     - *Именование, Комментарии, Форматирование, Магические числа, `constexpr`*
     - *`nullptr`,`static_cast`, `const`, `uniform initialization`, `enum class`, `using`*
     - *`Style Guide`*
-  - [Лекция 16](https://iu5git.github.io/cpp/meta/lecture-16.html) &emsp;<u>Итоговая лекция</u>
+  - Лекция 16 &emsp;<u>Итоговая лекция</u>
 
 </br></br>
 
