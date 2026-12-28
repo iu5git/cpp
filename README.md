@@ -1,10 +1,10 @@
 # "Основы Программирования"    1 курс
 
-Репозиторий для выполнения лабораторных работ в рамках курса "Основы Программирования" кафедры ИУ5. (https://github.com/iu5git/cpp/blob/main/README.md)
+Репозиторий для выполнения лабораторных работ в рамках курса "Основы Программирования" кафедры ИУ5. [https://github.com/iu5git/cpp/blob/main/README.md](https://github.com/iu5git/cpp/blob/main/README.md)
 
-Сайт по курсу (https://iu5git.github.io/cpp/)
+Сайт по курсу [https://iu5git.github.io/cpp/](https://iu5git.github.io/cpp/)
 
-</br>
+&nbsp;
 
 - ### Лекции
   - [Лекция 1](https://iu5git.github.io/cpp/meta/lecture-01.html) &emsp;<u>Введение в программирование и современный C++</u>
@@ -85,7 +85,9 @@
     - *`Style Guide`*
   - Лекция 16 &emsp;<u>Итоговая лекция</u>
 
-</br></br>
+&nbsp;
+
+&nbsp;
 
 - ### Лабораторные работы
   - [Лабораторная работа 0.1](https://iu5git.github.io/cpp/meta/lab-00_1.html) &emsp;<u>Настройка окружения</u>
@@ -102,18 +104,22 @@
   - [Лабораторная работа 8](https://iu5git.github.io/cpp/meta/lab-08.html) &emsp;&ensp;&ensp;<u>Ввод, сортировка и двоичный поиск в массиве структур</u>
   - [Лабораторная работа 9](https://iu5git.github.io/cpp/meta/lab-09.html) &emsp;&ensp;&ensp;<u>Вычисление обратной матрицы методом Гаусса-Жордана</u>
 
-</br>
+&nbsp;
 
 - ### Домашняя работа
   - [Домашняя работа](https://iu5git.github.io/cpp/meta/homeWork.html) &emsp;<u>Освоение низкоуровнего программирования</u>
 
-</br></br>
+&nbsp;
 
-  ### [Style Guide](https://iu5git.github.io/cpp/Style%20Guide.html)
+&nbsp;
 
-  ### [Правила сдачи лабораторных работ](https://iu5git.github.io/cpp/rules.html)
+### [Style Guide](https://iu5git.github.io/cpp/Style%20Guide.html)
 
-</br></br>
+### [Правила сдачи лабораторных работ](https://iu5git.github.io/cpp/rules.html)
+
+&nbsp;
+
+&nbsp;
 
 >### *Команда курса выражает благодарность за помощь в подготовке и обновлении данного курса*
 >
