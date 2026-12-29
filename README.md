@@ -95,7 +95,7 @@
   - [Лабораторная работа 0.3](https://iu5git.github.io/cpp/meta/lab-00_3.html) &emsp;<ins style="text-decoration: underline;">Дебаггер и отладка приложения</ins>
   - [Лабораторная работа 0.4](https://iu5git.github.io/cpp/meta/lab-00_4.html) &emsp; <ins style="text-decoration: underline;">CMake - часть 1</ins>
   - [Лабораторная работа 1](https://iu5git.github.io/cpp/meta/lab-01.html) &emsp;&ensp;&ensp;<ins style="text-decoration: underline;">Часы</ins>
-  - [Лабораторная работа 2](https://iu5git.github.io/cpp/meta/lab-02.html) &emsp;&ensp;&ensp;<ins style="text-decoration: underline;>Программирование циклических алгоритмов</ins>
+  - [Лабораторная работа 2](https://iu5git.github.io/cpp/meta/lab-02.html) &emsp;&ensp;&ensp;<ins style="text-decoration: underline;">Программирование циклических алгоритмов</ins>
   - [Лабораторная работа 3](https://iu5git.github.io/cpp/meta/lab-03.html) &emsp;&ensp;&ensp;<ins style="text-decoration: underline;">Нахождение корней нелинейного уравнения, многофайловые проекты</ins>
   - [Лабораторная работа 4](https://iu5git.github.io/cpp/meta/lab-04.html) &emsp;&ensp;&ensp;<ins style="text-decoration: underline;">Сортировка одномерного числового массива</ins>
   - [Лабораторная работа 5](https://iu5git.github.io/cpp/meta/lab-05.html) &emsp;&ensp;&ensp;<ins style="text-decoration: underline;">Шифрование, обработка символьных строк</ins>
